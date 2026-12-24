@@ -5,12 +5,12 @@
       <stop offset="55%" stop-color="#111622"/>
       <stop offset="100%" stop-color="#141926"/>
     </linearGradient>
-    <radialGradient id="glow-blue" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(740 50) rotate(135) scale(260 180)">
+    <radialGradient id="glow-primary" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(740 50) rotate(135) scale(260 180)">
       <stop offset="0%" stop-color="#7aa2f7" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#7aa2f7" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glow-purple" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(180 190) rotate(20) scale(240 140)">
-      <stop offset="0%" stop-color="#bb9af7" stop-opacity="0.10"/>
+    <radialGradient id="glow-accent" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(180 190) rotate(20) scale(240 140)">
+      <stop offset="0%" stop-color="#bb9af7" stop-opacity="0.11"/>
       <stop offset="100%" stop-color="#bb9af7" stop-opacity="0"/>
     </radialGradient>
     <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
@@ -25,29 +25,24 @@
 
   <rect width="900" height="220" rx="14" fill="url(#bg-grad)"/>
   <rect width="900" height="220" rx="14" fill="url(#grid)"/>
-  <rect width="900" height="220" rx="14" fill="url(#glow-blue)"/>
-  <rect width="900" height="220" rx="14" fill="url(#glow-purple)"/>
-  <rect x="0.75" y="0.75" width="898.5" height="218.5" rx="13.25" stroke="#30363d" stroke-opacity="0.8" stroke-width="1.5"/>
+  <rect width="900" height="220" rx="14" fill="url(#glow-primary)"/>
+  <rect width="900" height="220" rx="14" fill="url(#glow-accent)"/>
+  <rect x="0.75" y="0.75" width="898.5" height="218.5" rx="13.25" stroke="#30363d" stroke-opacity="0.85" stroke-width="1.5"/>
 
-  <!-- Subtle terminal prompt indicator -->
   <circle cx="58" cy="48" r="4" fill="#7aa2f7"/>
   <text x="72" y="52" fill="#7dcfff" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" letter-spacing="0.06em">~/jnp101</text>
   <text x="152" y="52" fill="#565f89" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13">·</text>
-  <text x="166" y="52" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" letter-spacing="0.04em">aarch64 / x86_64</text>
+  <text x="166" y="52" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" letter-spacing="0.04em">theme: tokyo night</text>
 
-  <!-- Main identity -->
   <text x="56" y="106" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="-0.02em">Laxzo</text>
   <text x="180" y="106" fill="#7aa2f7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="20" font-weight="500">@JNP101</text>
 
-  <!-- Accent divider -->
   <rect x="56" y="122" width="210" height="2" rx="1" fill="url(#accent-line)"/>
 
-  <!-- Tagline -->
-  <text x="56" y="152" fill="#9aa5ce" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="16" font-weight="400">
-    Systems Engineering · Linux &amp; ARM64 Bring-up · Automation &amp; Tooling
+  <text x="56" y="152" fill="#c9d1d9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="16" font-weight="400">
+    Linux &amp; ARM64 Tinkering · Wayland Desktops · Automation Scripts
   </text>
 
-  <!-- Subtle minimal spec pills -->
   <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">
     <rect x="56" y="170" width="96" height="24" rx="6" fill="#161b22" stroke="#30363d"/>
     <text x="104" y="186" text-anchor="middle" fill="#7aa2f7">Linux / OS</text>
@@ -59,20 +54,19 @@
     <text x="354" y="186" text-anchor="middle" fill="#bb9af7">Python / Shell</text>
   </g>
 
-  <!-- Right side minimal geometric terminal window motif -->
   <g transform="translate(620, 44)">
-    <rect width="228" height="132" rx="10" fill="#0b0f17" fill-opacity="0.88" stroke="#30363d" stroke-width="1"/>
+    <rect width="228" height="132" rx="10" fill="#0b0f17" fill-opacity="0.90" stroke="#30363d" stroke-width="1"/>
     <line x1="0" y1="26" x2="228" y2="26" stroke="#21262d" stroke-width="1"/>
-    <circle cx="16" cy="13" r="3.5" fill="#f7768e" fill-opacity="0.8"/>
-    <circle cx="29" cy="13" r="3.5" fill="#e0af68" fill-opacity="0.8"/>
-    <circle cx="42" cy="13" r="3.5" fill="#9ece6a" fill-opacity="0.8"/>
+    <circle cx="16" cy="13" r="3.5" fill="#f7768e" fill-opacity="0.85"/>
+    <circle cx="29" cy="13" r="3.5" fill="#e0af68" fill-opacity="0.85"/>
+    <circle cx="42" cy="13" r="3.5" fill="#9ece6a" fill-opacity="0.85"/>
     <text x="114" y="17" text-anchor="middle" fill="#565f89" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">status.sh</text>
 
     <text x="14" y="48" fill="#7aa2f7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">$ uname -m</text>
-    <text x="14" y="65" fill="#c0caf5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">aarch64 / x86_64</text>
+    <text x="14" y="65" fill="#c9d1d9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">aarch64 / x86_64</text>
 
-    <text x="14" y="87" fill="#7aa2f7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">$ focus --current</text>
+    <text x="14" y="87" fill="#7aa2f7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">$ focus --now</text>
     <text x="14" y="104" fill="#9ece6a" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">postmarketOS · Wayland</text>
-    <text x="14" y="120" fill="#bb9af7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">AI bots · DevOps CI</text>
+    <text x="14" y="120" fill="#bb9af7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">scripts · AI workflows</text>
   </g>
 </svg>

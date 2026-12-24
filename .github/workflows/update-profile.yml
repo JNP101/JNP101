@@ -1,0 +1,67 @@
+name: Update Profile
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+    inputs:
+      theme:
+        description: "Profile theme preset"
+        required: false
+        default: "keep-current"
+        type: choice
+        options:
+          - keep-current
+          - tokyo-night
+          - catppuccin-mocha
+          - terminal-matrix
+
+permissions:
+  contents: write
+
+jobs:
+  update-profile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate themed banner, stats card, and README
+        id: profile
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.repository_owner }}
+          PROFILE_THEME: ${{ inputs.theme || 'keep-current' }}
+        run: python3 scripts/generate_profile.py
+
+      - name: Generate contribution snake
+        uses: Platane/snk@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          outputs: |
+            assets/snake.svg?palette=github-dark&color_snake=${{ steps.profile.outputs.snake_color }}&color_dots=${{ steps.profile.outputs.snake_dots }}
+
+      - name: Grow git-bonsai
+        uses: egorthinks/git-bonsai@v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          user: ${{ github.repository_owner }}
+          output-dir: assets/bonsai
+          commit: "false"
+          season: auto
+
+      - name: Commit updated profile assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md theme.txt assets/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update profile widgets (${{ steps.profile.outputs.theme_key }}) [skip ci]"
+            git push
+          fi

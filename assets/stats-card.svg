@@ -5,30 +5,26 @@
     </clipPath>
   </defs>
 
-  <!-- Left Card: GitHub Overview -->
   <rect x="0.75" y="0.75" width="438.5" height="208.5" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
   <text x="24" y="34" fill="#7aa2f7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" letter-spacing="0.06em">GITHUB OVERVIEW</text>
   <line x1="24" y1="48" x2="416" y2="48" stroke="#21262d" stroke-width="1"/>
 
   <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif">
-    <!-- Row 1 -->
     <text x="24" y="78" fill="#8b949e" font-size="12.5">Contributions (1Y)</text>
     <text x="24" y="102" fill="#e6edf3" font-size="22" font-weight="700">272</text>
 
     <text x="234" y="78" fill="#8b949e" font-size="12.5">Public Repositories</text>
     <text x="234" y="102" fill="#e6edf3" font-size="22" font-weight="700">6</text>
 
-    <!-- Row 2 -->
     <text x="24" y="138" fill="#8b949e" font-size="12.5">Public Commits (1Y)</text>
-    <text x="24" y="162" fill="#7dcfff" font-size="20" font-weight="700">22</text>
+    <text x="24" y="162" fill="#7dcfff" font-size="20" font-weight="700">263</text>
 
     <text x="234" y="138" fill="#8b949e" font-size="12.5">Private Contributions</text>
-    <text x="234" y="162" fill="#bb9af7" font-size="20" font-weight="700">244</text>
+    <text x="234" y="162" fill="#bb9af7" font-size="20" font-weight="700">0</text>
   </g>
 
   <text x="24" y="191" fill="#565f89" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">@JNP101 · synced 2026-12-24 UTC</text>
 
-  <!-- Right Card: Primary Stack -->
   <rect x="454.75" y="0.75" width="444.5" height="208.5" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
   <text x="478" y="34" fill="#7dcfff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" letter-spacing="0.06em">LANGUAGE DISTRIBUTION</text>
   <line x1="478" y1="48" x2="874" y2="48" stroke="#21262d" stroke-width="1"/>
@@ -37,8 +33,8 @@
 
   <rect x="478" y="92" width="396" height="8" rx="4" fill="#161b22"/>
   <g clip-path="url(#lang-bar-clip)">
-    <rect x="478.00" y="92" width="187.93" height="8" fill="#89e051"/><rect x="665.93" y="92" width="163.66" height="8" fill="#3572A5"/><rect x="829.59" y="92" width="28.29" height="8" fill="#f34b7d"/><rect x="857.87" y="92" width="8.11" height="8" fill="#7aa2f7"/><rect x="865.99" y="92" width="8.01" height="8" fill="#bb9af7"/>
+    <rect x="478.00" y="92" width="187.93" height="8" fill="#9ece6a"/><rect x="665.93" y="92" width="163.66" height="8" fill="#7dcfff"/><rect x="829.59" y="92" width="28.29" height="8" fill="#f7768e"/><rect x="857.87" y="92" width="8.11" height="8" fill="#7aa2f7"/><rect x="865.99" y="92" width="8.01" height="8" fill="#bb9af7"/>
   </g>
 
-  <circle cx="483" cy="120" r="4" fill="#89e051"/><text x="493" y="124" fill="#c9d1d9" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif">Shell <tspan fill="#8b949e">47.5%</tspan></text><circle cx="681" cy="120" r="4" fill="#3572A5"/><text x="691" y="124" fill="#c9d1d9" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif">Python <tspan fill="#8b949e">41.3%</tspan></text><circle cx="483" cy="144" r="4" fill="#f34b7d"/><text x="493" y="148" fill="#c9d1d9" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif">C++ <tspan fill="#8b949e">7.1%</tspan></text><circle cx="681" cy="144" r="4" fill="#7aa2f7"/><text x="691" y="148" fill="#c9d1d9" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif">C <tspan fill="#8b949e">2.0%</tspan></text><circle cx="483" cy="168" r="4" fill="#bb9af7"/><text x="493" y="172" fill="#c9d1d9" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif">CSS <tspan fill="#8b949e">2.0%</tspan></text>
+  <circle cx="483" cy="120" r="4" fill="#9ece6a"/><text x="493" y="124" fill="#c9d1d9" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif">Shell <tspan fill="#8b949e">47.5%</tspan></text><circle cx="681" cy="120" r="4" fill="#7dcfff"/><text x="691" y="124" fill="#c9d1d9" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif">Python <tspan fill="#8b949e">41.3%</tspan></text><circle cx="483" cy="144" r="4" fill="#f7768e"/><text x="493" y="148" fill="#c9d1d9" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif">C++ <tspan fill="#8b949e">7.1%</tspan></text><circle cx="681" cy="144" r="4" fill="#7aa2f7"/><text x="691" y="148" fill="#c9d1d9" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif">C <tspan fill="#8b949e">2.0%</tspan></text><circle cx="483" cy="168" r="4" fill="#bb9af7"/><text x="493" y="172" fill="#c9d1d9" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif">CSS <tspan fill="#8b949e">2.0%</tspan></text>
 </svg>

@@ -12,6 +12,7 @@ on:
         type: choice
         options:
           - keep-current
+          - monochrome
           - tokyo-night
           - catppuccin-mocha
           - terminal-matrix

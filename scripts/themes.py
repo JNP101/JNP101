@@ -1,6 +1,31 @@
 """Theme definitions for JNP101 GitHub Profile."""
 
 THEMES = {
+    "monochrome": {
+        "label": "Monochrome",
+        "bg": "#0a0a0c",
+        "bg_mid": "#0f0f12",
+        "bg_end": "#141418",
+        "card_bg": "#0a0a0c",
+        "surface": "#141417",
+        "term_bg": "#070709",
+        "border": "#2b2b30",
+        "divider": "#1d1d22",
+        "text": "#f4f4f5",
+        "text_body": "#d4d4d8",
+        "muted": "#8e8e98",
+        "dim": "#5c5c66",
+        "primary": "#f4f4f5",
+        "secondary": "#d4d4d8",
+        "accent": "#a1a1aa",
+        "green": "#e4e4e7",
+        "red": "#a1a1aa",
+        "yellow": "#d4d4d8",
+        "snake_color": "#f4f4f5",
+        "snake_dots": "#16161a,#2e2e36,#565662,#9a9aa6,#f4f4f5",
+        "streak_theme": "dark",
+        "badge_style": "flat-square",
+    },
     "tokyo-night": {
         "label": "Tokyo Night",
         "bg": "#0d1117",
@@ -24,6 +49,7 @@ THEMES = {
         "snake_color": "#7aa2f7",
         "snake_dots": "#161b22,#1f355e,#3b5998,#5f87d7,#7dcfff",
         "streak_theme": "tokyonight",
+        "badge_style": "flat-square",
     },
     "catppuccin-mocha": {
         "label": "Catppuccin Mocha",
@@ -48,6 +74,7 @@ THEMES = {
         "snake_color": "#cba6f7",
         "snake_dots": "#1e1e2e,#3b3355,#634f8e,#9473cb,#cba6f7",
         "streak_theme": "catppuccin-mocha",
+        "badge_style": "flat-square",
     },
     "terminal-matrix": {
         "label": "Terminal Matrix",
@@ -72,5 +99,6 @@ THEMES = {
         "snake_color": "#00ff88",
         "snake_dots": "#0e1712,#0e4429,#006d32,#26a641,#39d353",
         "streak_theme": "matrix",
+        "badge_style": "flat-square",
     },
 }

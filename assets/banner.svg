@@ -1,72 +1,60 @@
-<svg width="900" height="220" viewBox="0 0 900 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Laxzo GitHub Profile Banner">
+<svg width="900" height="260" viewBox="0 0 900 260" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Welcome to Laxzo's GitHub">
   <defs>
-    <linearGradient id="bg-grad" x1="0" y1="0" x2="900" y2="220" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0d1117"/>
-      <stop offset="55%" stop-color="#111622"/>
-      <stop offset="100%" stop-color="#141926"/>
+    <linearGradient id="sky" x1="450" y1="0" x2="450" y2="175" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6f7074"/>
+      <stop offset="52%" stop-color="#b8b9bd"/>
+      <stop offset="100%" stop-color="#e2e3e6"/>
     </linearGradient>
-    <radialGradient id="glow-primary" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(740 50) rotate(135) scale(260 180)">
-      <stop offset="0%" stop-color="#7aa2f7" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#7aa2f7" stop-opacity="0"/>
+    <radialGradient id="mist" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(450 156) scale(360 72)">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glow-accent" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(180 190) rotate(20) scale(240 140)">
-      <stop offset="0%" stop-color="#bb9af7" stop-opacity="0.11"/>
-      <stop offset="100%" stop-color="#bb9af7" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#30363d" stroke-opacity="0.22" stroke-width="1"/>
-    </pattern>
-    <linearGradient id="accent-line" x1="56" y1="0" x2="260" y2="0" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#7aa2f7"/>
-      <stop offset="50%" stop-color="#7dcfff"/>
-      <stop offset="100%" stop-color="#bb9af7" stop-opacity="0"/>
+    <linearGradient id="river" x1="450" y1="158" x2="450" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f2f3f5" stop-opacity="0.95"/>
+      <stop offset="48%" stop-color="#c8c9ce" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#5a5b62" stop-opacity="0.22"/>
     </linearGradient>
+    <linearGradient id="river-rim" x1="450" y1="158" x2="450" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f2f3f5" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#f2f3f5" stop-opacity="0.08"/>
+    </linearGradient>
+    <clipPath id="banner-clip">
+      <rect width="900" height="260" rx="10"/>
+    </clipPath>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="1.4"/>
+    </filter>
   </defs>
 
-  <rect width="900" height="220" rx="14" fill="url(#bg-grad)"/>
-  <rect width="900" height="220" rx="14" fill="url(#grid)"/>
-  <rect width="900" height="220" rx="14" fill="url(#glow-primary)"/>
-  <rect width="900" height="220" rx="14" fill="url(#glow-accent)"/>
-  <rect x="0.75" y="0.75" width="898.5" height="218.5" rx="13.25" stroke="#30363d" stroke-opacity="0.85" stroke-width="1.5"/>
+  <g clip-path="url(#banner-clip)">
+    <!-- Sky -->
+    <rect width="900" height="260" fill="url(#sky)"/>
+    <ellipse cx="450" cy="156" rx="360" ry="72" fill="url(#mist)"/>
 
-  <circle cx="58" cy="48" r="4" fill="#7aa2f7"/>
-  <text x="72" y="52" fill="#7dcfff" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" letter-spacing="0.06em">~/jnp101</text>
-  <text x="152" y="52" fill="#565f89" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13">·</text>
-  <text x="166" y="52" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" letter-spacing="0.04em">theme: tokyo night</text>
+    <!-- Centered Greeting -->
+    <text x="450" y="88" text-anchor="middle" fill="#1f2024" font-family="ui-monospace, 'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="25" font-weight="500" letter-spacing="0.03em">Welcome to Laxzo&apos;s GitHub</text>
+    <text x="450" y="120" text-anchor="middle" fill="#3a3c42" font-family="ui-monospace, 'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="21" font-weight="500" letter-spacing="0.12em">&lt;/&gt;</text>
 
-  <text x="56" y="106" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="-0.02em">Laxzo</text>
-  <text x="180" y="106" fill="#7aa2f7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="20" font-weight="500">@JNP101</text>
+    <!-- Distant mountain silhouette -->
+    <path d="M0 172 C100 144, 195 140, 290 158 C360 172, 405 162, 450 158 C510 154, 575 168, 650 150 C735 130, 825 144, 900 162 L900 260 L0 260 Z" fill="#333438" opacity="0.65"/>
 
-  <rect x="56" y="122" width="210" height="2" rx="1" fill="url(#accent-line)"/>
+    <!-- Midground sweeping dunes -->
+    <path d="M0 186 C110 152, 225 148, 350 172 C395 180, 428 176, 462 170 C540 156, 615 164, 710 152 C790 142, 855 156, 900 168 L900 260 L0 260 Z" fill="#17171a"/>
 
-  <text x="56" y="152" fill="#c9d1d9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="16" font-weight="400">
-    Linux &amp; ARM64 Tinkering · Wayland Desktops · Automation Scripts
-  </text>
+    <!-- Soft mist ridge highlight -->
+    <path d="M0 186 C110 152, 225 148, 350 172 C395 180, 428 176, 462 170 C540 156, 615 164, 710 152 C790 142, 855 156, 900 168" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2" filter="url(#soft)"/>
 
-  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">
-    <rect x="56" y="170" width="96" height="24" rx="6" fill="#161b22" stroke="#30363d"/>
-    <text x="104" y="186" text-anchor="middle" fill="#7aa2f7">Linux / OS</text>
+    <!-- Foreground valley slopes -->
+    <path d="M0 198 C95 170, 210 176, 330 202 C382 212, 412 222, 428 260 L0 260 Z" fill="#070709"/>
+    <path d="M900 192 C780 168, 660 178, 558 206 C512 218, 492 232, 478 260 L900 260 Z" fill="#070709"/>
 
-    <rect x="162" y="170" width="118" height="24" rx="6" fill="#161b22" stroke="#30363d"/>
-    <text x="221" y="186" text-anchor="middle" fill="#7dcfff">Wayland / C++</text>
+    <!-- Winding silver river cutting through center -->
+    <path d="M446 164 C462 169, 448 175, 424 182 C386 193, 396 202, 456 211 C526 222, 540 236, 486 260 L402 260 C464 238, 474 226, 422 215 C364 203, 360 191, 410 179 C436 173, 448 168, 440 164 Z" fill="url(#river)"/>
+    <path d="M446 164 C462 169, 448 175, 424 182 C386 193, 396 202, 456 211 C526 222, 540 236, 486 260" fill="none" stroke="url(#river-rim)" stroke-width="1.2" opacity="0.6"/>
 
-    <rect x="290" y="170" width="128" height="24" rx="6" fill="#161b22" stroke="#30363d"/>
-    <text x="354" y="186" text-anchor="middle" fill="#bb9af7">Python / Shell</text>
-  </g>
-
-  <g transform="translate(620, 44)">
-    <rect width="228" height="132" rx="10" fill="#0b0f17" fill-opacity="0.90" stroke="#30363d" stroke-width="1"/>
-    <line x1="0" y1="26" x2="228" y2="26" stroke="#21262d" stroke-width="1"/>
-    <circle cx="16" cy="13" r="3.5" fill="#f7768e" fill-opacity="0.85"/>
-    <circle cx="29" cy="13" r="3.5" fill="#e0af68" fill-opacity="0.85"/>
-    <circle cx="42" cy="13" r="3.5" fill="#9ece6a" fill-opacity="0.85"/>
-    <text x="114" y="17" text-anchor="middle" fill="#565f89" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">status.sh</text>
-
-    <text x="14" y="48" fill="#7aa2f7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">$ uname -m</text>
-    <text x="14" y="65" fill="#c9d1d9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">aarch64 / x86_64</text>
-
-    <text x="14" y="87" fill="#7aa2f7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">$ focus --now</text>
-    <text x="14" y="104" fill="#9ece6a" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">postmarketOS · Wayland</text>
-    <text x="14" y="120" fill="#bb9af7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">scripts · AI workflows</text>
+    <!-- Subtle foreground dune fade -->
+    <path d="M0 220 C120 206, 260 224, 385 260 L0 260 Z" fill="#050507" opacity="0.88"/>
+    <path d="M900 218 C770 206, 635 224, 515 260 L900 260 Z" fill="#050507" opacity="0.88"/>
+    <rect width="900" height="260" fill="none" stroke="#2b2b30" stroke-width="1.5" rx="10"/>
   </g>
 </svg>

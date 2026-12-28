@@ -1,40 +1,21 @@
-<svg width="900" height="210" viewBox="0 0 900 210" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GitHub Stats and Languages">
-  <defs>
-    <clipPath id="lang-bar-clip">
-      <rect x="478" y="92" width="396" height="8" rx="4"/>
-    </clipPath>
-  </defs>
+<svg width="450" height="195" viewBox="0 0 450 195" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Laxzo GitHub Stats">
+  <rect x="0.75" y="0.75" width="448.5" height="193.5" rx="6" fill="#0a0a0c" stroke="#2b2b30" stroke-width="1.5"/>
 
-  <rect x="0.75" y="0.75" width="438.5" height="208.5" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
-  <text x="24" y="34" fill="#7aa2f7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" letter-spacing="0.06em">GITHUB OVERVIEW</text>
-  <line x1="24" y1="48" x2="416" y2="48" stroke="#21262d" stroke-width="1"/>
-
-  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif">
-    <text x="24" y="78" fill="#8b949e" font-size="12.5">Contributions (1Y)</text>
-    <text x="24" y="102" fill="#e6edf3" font-size="22" font-weight="700">288</text>
-
-    <text x="234" y="78" fill="#8b949e" font-size="12.5">Public Repositories</text>
-    <text x="234" y="102" fill="#e6edf3" font-size="22" font-weight="700">6</text>
-
-    <text x="24" y="138" fill="#8b949e" font-size="12.5">Public Commits (1Y)</text>
-    <text x="24" y="162" fill="#7dcfff" font-size="20" font-weight="700">29</text>
-
-    <text x="234" y="138" fill="#8b949e" font-size="12.5">Private Contributions</text>
-    <text x="234" y="162" fill="#bb9af7" font-size="20" font-weight="700">253</text>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif">
+    <text x="24" y="36" fill="#f4f4f5" font-size="16" font-weight="700">Laxzo&apos;s GitHub Stats</text>
+    <circle cx="28" cy="70" r="2.6" fill="#f4f4f5"/><text x="40" y="74" fill="#d4d4d8" font-size="13" font-weight="500">Total Contributions (1Y):</text><text x="278" y="74" text-anchor="end" fill="#f4f4f5" font-size="13" font-weight="700">288</text><circle cx="28" cy="95" r="2.6" fill="#f4f4f5"/><text x="40" y="99" fill="#d4d4d8" font-size="13" font-weight="500">Commits (1Y):</text><text x="278" y="99" text-anchor="end" fill="#f4f4f5" font-size="13" font-weight="700">279</text><circle cx="28" cy="120" r="2.6" fill="#f4f4f5"/><text x="40" y="124" fill="#d4d4d8" font-size="13" font-weight="500">Active Days (31d):</text><text x="278" y="124" text-anchor="end" fill="#f4f4f5" font-size="13" font-weight="700">22 / 31</text><circle cx="28" cy="145" r="2.6" fill="#f4f4f5"/><text x="40" y="149" fill="#d4d4d8" font-size="13" font-weight="500">Public Repositories:</text><text x="278" y="149" text-anchor="end" fill="#f4f4f5" font-size="13" font-weight="700">6</text><circle cx="28" cy="170" r="2.6" fill="#f4f4f5"/><text x="40" y="174" fill="#d4d4d8" font-size="13" font-weight="500">PRs / Issues:</text><text x="278" y="174" text-anchor="end" fill="#f4f4f5" font-size="13" font-weight="700">0 / 0</text>
   </g>
 
-  <text x="24" y="191" fill="#565f89" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">@JNP101 · synced 2026-12-28 UTC</text>
-
-  <rect x="454.75" y="0.75" width="444.5" height="208.5" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
-  <text x="478" y="34" fill="#7dcfff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" letter-spacing="0.06em">LANGUAGE DISTRIBUTION</text>
-  <line x1="478" y1="48" x2="874" y2="48" stroke="#21262d" stroke-width="1"/>
-
-  <text x="478" y="75" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12.5">Weighted across active public repositories</text>
-
-  <rect x="478" y="92" width="396" height="8" rx="4" fill="#161b22"/>
-  <g clip-path="url(#lang-bar-clip)">
-    <rect x="478.00" y="92" width="228.31" height="8" fill="#7dcfff"/><rect x="706.31" y="92" width="129.92" height="8" fill="#9ece6a"/><rect x="836.22" y="92" width="28.16" height="8" fill="#f7768e"/><rect x="864.39" y="92" width="8.06" height="8" fill="#7aa2f7"/><rect x="872.45" y="92" width="1.55" height="8" fill="#bb9af7"/>
+  <!-- Activity Rank Ring -->
+  <g transform="translate(366, 102)">
+    <circle cx="0" cy="0" r="38" stroke="#26262b" stroke-width="6" fill="none"/>
+    <circle cx="0" cy="0" r="38" stroke="#f4f4f5" stroke-width="6" fill="none"
+            stroke-linecap="round"
+            stroke-dasharray="238.76"
+            stroke-dashoffset="81.18"
+            transform="rotate(-90)"/>
+    <text x="0" y="9" text-anchor="middle" fill="#f4f4f5" font-size="24" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif">B+</text>
   </g>
 
-  <circle cx="483" cy="120" r="4" fill="#7dcfff"/><text x="493" y="124" fill="#c9d1d9" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif">Python <tspan fill="#8b949e">57.7%</tspan></text><circle cx="681" cy="120" r="4" fill="#9ece6a"/><text x="691" y="124" fill="#c9d1d9" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif">Shell <tspan fill="#8b949e">32.8%</tspan></text><circle cx="483" cy="144" r="4" fill="#f7768e"/><text x="493" y="148" fill="#c9d1d9" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif">C++ <tspan fill="#8b949e">7.1%</tspan></text><circle cx="681" cy="144" r="4" fill="#7aa2f7"/><text x="691" y="148" fill="#c9d1d9" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif">C <tspan fill="#8b949e">2.0%</tspan></text><circle cx="483" cy="168" r="4" fill="#bb9af7"/><text x="493" y="172" fill="#c9d1d9" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif">CSS <tspan fill="#8b949e">0.4%</tspan></text>
+  <text x="366" y="164" text-anchor="middle" fill="#8e8e98" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5">@JNP101</text>
 </svg>

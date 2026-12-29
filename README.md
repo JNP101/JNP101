@@ -33,7 +33,7 @@
 <h2 align="center">Languages &amp; Tools</h2>
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=c,cpp,py,bash,ts,rust,linux,apple,docker,git,github,githubactions,vscode&theme=dark&perline=13" alt="Tech Stack Icons" />
+  <img src="https://skillicons.dev/icons?i=c,cpp,py,bash,ts,rust,linux,alpine,docker,git,github,githubactions,vscode&theme=dark&perline=13" alt="Tech Stack Icons" />
 </p>
 
 <br />
@@ -92,11 +92,11 @@
 <br />
 
 <!--START_SECTION:activity-->
+- `2026-12-28` · Pushed updates to [`JNP101/ios-pipa`](https://github.com/JNP101/ios-pipa) (`pipa-air-11`)
+- `2026-12-27` · Pushed updates to [`JNP101/pipa-pmos-config`](https://github.com/JNP101/pipa-pmos-config) (`main`)
+- `2026-12-28` · Pushed updates to [`JNP101/JNP101`](https://github.com/JNP101/JNP101) (`main`)
 - `2026-12-27` · Pushed updates to [`JNP101/ios-pipa`](https://github.com/JNP101/ios-pipa) (`pipa-air-11`)
 - `2026-12-27` · Pushed updates to [`JNP101/velocity-desktop`](https://github.com/JNP101/velocity-desktop) (`main`)
-- `2026-12-26` · Pushed updates to [`JNP101/ios-pipa`](https://github.com/JNP101/ios-pipa) (`pipa-air-11`)
-- `2026-12-25` · Pushed updates to [`JNP101/ios-pipa`](https://github.com/JNP101/ios-pipa) (`pipa-air-11`)
-- `2026-12-25` · Pushed updates to [`JNP101/pipa-apk-repo`](https://github.com/JNP101/pipa-apk-repo) (`main`)
 <!--END_SECTION:activity-->
 
 </details>

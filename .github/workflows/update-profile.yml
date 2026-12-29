@@ -45,6 +45,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: ${{ github.repository_owner }}
+          SETTING_JSON: assets/3d-settings.json
 
       - name: Generate contribution snake
         uses: Platane/snk@v3

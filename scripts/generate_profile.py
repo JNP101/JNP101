@@ -7,7 +7,6 @@ import argparse
 import html
 import json
 import os
-import textwrap
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,6 +19,7 @@ LIGHT_ASSETS_DIR = ASSETS_DIR / "light"
 TEMPLATE_PATH = ROOT_DIR / "templates" / "README.md.tmpl"
 README_PATH = ROOT_DIR / "README.md"
 THEME_FILE = ROOT_DIR / "theme.txt"
+ICON_PATHS_FILE = Path(__file__).resolve().parent / "icon_paths.json"
 
 GRAPHQL_ENDPOINT = "https://api.github.com/graphql"
 REST_API = "https://api.github.com"
@@ -46,23 +46,8 @@ query($login: String!) {
       totalCount
       nodes {
         name
-        description
         isFork
         stargazerCount
-        forkCount
-        primaryLanguage {
-          name
-          color
-        }
-        languages(first: 8, orderBy: {field: SIZE, direction: DESC}) {
-          edges {
-            size
-            node {
-              name
-              color
-            }
-          }
-        }
       }
     }
   }
@@ -70,12 +55,12 @@ query($login: String!) {
 """
 
 HIDDEN_REPO_KEYWORDS = ("kku",)
-FEATURED_REPOS = [
-    "pipa-pmos-config",
-    "pipa-apk-repo",
-    "velocity-desktop",
-    "ios-pipa",
-]
+
+
+def load_icon_paths() -> dict[str, str]:
+    if ICON_PATHS_FILE.exists():
+        return json.loads(ICON_PATHS_FILE.read_text(encoding="utf-8"))
+    return {}
 
 
 def api_request(url: str, token: str, payload: dict | None = None) -> dict | list:
@@ -106,18 +91,25 @@ def fetch_github_stats(username: str, token: str) -> dict:
     return resp["data"]["user"]
 
 
-def fetch_recent_activity(username: str, token: str, limit: int = 5) -> str:
+def fetch_recent_activity(username: str, token: str, limit: int = 6) -> str:
     try:
-        events = api_request(f"{REST_API}/users/{username}/events/public?per_page=30", token)
+        events = api_request(f"{REST_API}/users/{username}/events/public?per_page=50", token)
     except Exception:
         return "- No recent public activity fetched."
 
     if not isinstance(events, list):
         return "- No recent public activity fetched."
 
+    # Sort strictly newest-first by timestamp
+    sorted_events = sorted(
+        events,
+        key=lambda ev: ev.get("created_at", ""),
+        reverse=True,
+    )
+
     lines: list[str] = []
     seen_keys: set[tuple[str, str, str]] = set()
-    for ev in events:
+    for ev in sorted_events:
         repo_name = ev.get("repo", {}).get("name", "")
         if not repo_name or any(k in repo_name.lower() for k in HIDDEN_REPO_KEYWORDS):
             continue
@@ -181,18 +173,6 @@ def compute_rank(total_contributions: int) -> tuple[str, float]:
     if total_contributions >= 50:
         return "B", 0.52
     return "C", 0.36
-
-
-def compute_longest_streak(days: list[dict]) -> int:
-    best = 0
-    cur = 0
-    for d in days:
-        if d["contributionCount"] > 0:
-            cur += 1
-            best = max(best, cur)
-        else:
-            cur = 0
-    return best
 
 
 def render_banner_svg(username: str, theme: dict, is_mono: bool, is_light: bool = False) -> str:
@@ -376,7 +356,86 @@ def render_astronaut_svg(theme: dict, is_mono: bool, is_light: bool = False) -> 
 """
 
 
+def render_tech_stack_svg(theme: dict, is_mono: bool, is_light: bool = False) -> str:
+    """Render clean local tech-stack icon grid using official Simple Icons paths (incl. Alpine Linux & Wayland)."""
+    paths = load_icon_paths()
+    items = [
+        ("c", "C"),
+        ("cpp", "C++"),
+        ("python", "Python"),
+        ("bash", "Bash"),
+        ("typescript", "TS"),
+        ("rust", "Rust"),
+        ("linux", "Linux"),
+        ("arch", "Arch"),
+        ("alpine", "Alpine"),
+        ("wayland", "Wayland"),
+        ("docker", "Docker"),
+        ("git", "Git"),
+        ("github", "GitHub"),
+        ("actions", "Actions"),
+    ]
+
+    cols = 7
+    tile_w = 104
+    tile_h = 74
+    gap_x = 14
+    gap_y = 14
+    pad_x = 44
+    pad_y = 16
+    width = pad_x * 2 + cols * tile_w + (cols - 1) * gap_x
+    rows = (len(items) + cols - 1) // cols
+    height = pad_y * 2 + rows * tile_h + (rows - 1) * gap_y
+
+    tile_bg = theme["surface"] if not is_light else "#f4f4f5"
+    border = theme["border"]
+    icon_color = theme["primary"] if not is_mono else (theme["text"] if not is_light else "#18181b")
+    label_color = theme["muted"]
+
+    accent_colors = {
+        "c": theme["primary"],
+        "cpp": theme["red"],
+        "python": theme["secondary"],
+        "bash": theme["green"],
+        "typescript": theme["primary"],
+        "rust": theme["yellow"],
+        "linux": theme["text"],
+        "arch": theme["secondary"],
+        "alpine": theme["secondary"],
+        "wayland": theme["yellow"],
+        "docker": theme["primary"],
+        "git": theme["red"],
+        "github": theme["text"],
+        "actions": theme["primary"],
+    }
+
+    tiles = []
+    for idx, (key, label) in enumerate(items):
+        col = idx % cols
+        row = idx // cols
+        x = pad_x + col * (tile_w + gap_x)
+        y = pad_y + row * (tile_h + gap_y)
+        d = paths.get(key, "")
+        c = icon_color if is_mono else accent_colors.get(key, icon_color)
+        tiles.append(
+            f'<g transform="translate({x}, {y})">'
+            f'<rect width="{tile_w}" height="{tile_h}" rx="10" fill="{tile_bg}" stroke="{border}" stroke-width="1"/>'
+            f'<g transform="translate({tile_w / 2 - 13:.1f}, 14) scale(1.0833)">'
+            f'<path d="{d}" fill="{c}"/>'
+            f'</g>'
+            f'<text x="{tile_w / 2:.1f}" y="58" text-anchor="middle" fill="{label_color}" '
+            f'font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500">{html.escape(label)}</text>'
+            f'</g>'
+        )
+
+    return f"""<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Languages and Tools including Alpine Linux and Wayland">
+  {''.join(tiles)}
+</svg>
+"""
+
+
 def render_stats_svg(username: str, user: dict, theme: dict, is_mono: bool, is_light: bool = False) -> str:
+    """Match streak-stats aspect ratio exactly (495x195) for balanced side-by-side display."""
     contrib = user["contributionsCollection"]
     total_contributions = contrib["contributionCalendar"]["totalContributions"]
     total_commits = contrib["totalCommitContributions"]
@@ -389,7 +448,7 @@ def render_stats_svg(username: str, user: dict, theme: dict, is_mono: bool, is_l
     active_days_31 = sum(1 for d in recent_31 if d["contributionCount"] > 0)
 
     rank_letter, rank_ratio = compute_rank(total_contributions)
-    radius = 38
+    radius = 40
     circ = 2 * 3.14159265 * radius
     dash_offset = circ * (1.0 - rank_ratio)
 
@@ -407,130 +466,106 @@ def render_stats_svg(username: str, user: dict, theme: dict, is_mono: bool, is_l
 
     row_svg = []
     for idx, (label, value) in enumerate(rows):
-        y = 74 + idx * 25
+        y = 73 + idx * 25
         row_svg.append(
-            f'<circle cx="28" cy="{y - 4}" r="2.6" fill="{accent}"/>'
-            f'<text x="40" y="{y}" fill="{theme["text_body"]}" font-size="13" font-weight="500">{html.escape(label)}</text>'
-            f'<text x="278" y="{y}" text-anchor="end" fill="{theme["text"]}" font-size="13" font-weight="700">{html.escape(value)}</text>'
+            f'<circle cx="30" cy="{y - 4}" r="2.6" fill="{accent}"/>'
+            f'<text x="42" y="{y}" fill="{theme["text_body"]}" font-size="13" font-weight="500">{html.escape(label)}</text>'
+            f'<text x="306" y="{y}" text-anchor="end" fill="{theme["text"]}" font-size="13" font-weight="700">{html.escape(value)}</text>'
         )
 
-    return f"""<svg width="450" height="195" viewBox="0 0 450 195" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Laxzo GitHub Stats">
-  <rect x="0.75" y="0.75" width="448.5" height="193.5" rx="6" fill="{theme['card_bg']}" stroke="{theme['border']}" stroke-width="1.5"/>
+    return f"""<svg width="495" height="195" viewBox="0 0 495 195" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Laxzo GitHub Stats">
+  <rect x="0.75" y="0.75" width="493.5" height="193.5" rx="6" fill="{theme['card_bg']}" stroke="{theme['border']}" stroke-width="1.5"/>
 
   <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif">
-    <text x="24" y="36" fill="{theme['text']}" font-size="16" font-weight="700">Laxzo&apos;s GitHub Stats</text>
+    <text x="26" y="36" fill="{theme['text']}" font-size="16" font-weight="700">Laxzo&apos;s GitHub Stats</text>
     {''.join(row_svg)}
   </g>
 
-  <g transform="translate(366, 102)">
+  <g transform="translate(402, 100)">
     <circle cx="0" cy="0" r="{radius}" stroke="{ring_track}" stroke-width="6" fill="none"/>
     <circle cx="0" cy="0" r="{radius}" stroke="{ring_color}" stroke-width="6" fill="none"
             stroke-linecap="round"
             stroke-dasharray="{circ:.2f}"
             stroke-dashoffset="{dash_offset:.2f}"
             transform="rotate(-90)"/>
-    <text x="0" y="9" text-anchor="middle" fill="{theme['text']}" font-size="24" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif">{html.escape(rank_letter)}</text>
+    <text x="0" y="9" text-anchor="middle" fill="{theme['text']}" font-size="25" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif">{html.escape(rank_letter)}</text>
   </g>
 
-  <text x="366" y="164" text-anchor="middle" fill="{theme['muted']}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5">@{html.escape(username)}</text>
+  <text x="402" y="164" text-anchor="middle" fill="{theme['muted']}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">@{html.escape(username)}</text>
 </svg>
 """
 
 
 def render_specs_svg(theme: dict, is_mono: bool, is_light: bool = False) -> str:
-    """Render Neofetch / Fastfetch terminal system specifications card."""
-    width, height = 900, 246
+    """Render clean fastfetch terminal card using official Arch Linux SVG vector logo."""
+    paths = load_icon_paths()
+    arch_d = paths.get("arch", "")
+    width, height = 900, 240
     term_bg = theme["term_bg"]
     border = theme["border"]
     divider = theme["divider"]
     primary = theme["primary"] if (is_light or not is_mono) else "#f4f4f5"
-    secondary = theme["secondary"] if (is_light or not is_mono) else "#d4d4d8"
-    accent = theme["accent"] if (is_light or not is_mono) else "#a1a1aa"
-    text_color = theme["text"]
     text_body = theme["text_body"]
     muted = theme["muted"]
 
-    # Arch / Linux ASCII Art stylized
-    ascii_lines = [
-        "       /\\       ",
-        "      /  \\      ",
-        "     /\\   \\     ",
-        "    /      \\    ",
-        "   /   ,,   \\   ",
-        "  /   |  |  -\\  ",
-        " /_-''    ''-_\\ ",
-    ]
-    ascii_svg = []
-    for idx, line in enumerate(ascii_lines):
-        y = 80 + idx * 20
-        ascii_svg.append(
-            f'<text x="50" y="{y}" fill="{primary}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700">{html.escape(line)}</text>'
+    palette = (
+        ["#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#f4f4f5"]
+        if is_mono and not is_light
+        else (
+            ["#18181b", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#e4e4e7"]
+            if is_light
+            else [theme["red"], theme["yellow"], theme["green"], theme["secondary"], theme["primary"], theme["accent"], theme["text"]]
         )
-
-    # Color palette blocks (classic terminal)
-    color_blocks = [
-        theme["red"],
-        theme["yellow"],
-        theme["green"],
-        theme["secondary"],
-        theme["primary"],
-        theme["accent"],
-        "#ffffff" if not is_light else "#18181b",
+    )
+    palette_rects = [
+        f'<rect x="{214 + idx * 34}" y="202" width="26" height="10" rx="2.5" fill="{c}"/>'
+        for idx, c in enumerate(palette)
     ]
-    palette_rects = []
-    for idx, c in enumerate(color_blocks):
-        bx = 220 + idx * 36
-        palette_rects.append(
-            f'<rect x="{bx}" y="212" width="30" height="12" rx="3" fill="{c}"/>'
-        )
 
     specs = [
-        ("OS", "CachyOS x86_64 / postmarketOS aarch64"),
-        ("Host", "MSI Vector 16 HX AI / Xiaomi Pad 6 (SM8250-AC)"),
-        ("Kernel", "Linux 7.3.x-cachyos / XNU bring-up experiments"),
-        ("WM / Compositor", "Hyprland 0.57 (Wayland) / Velocity OS Desktop"),
-        ("Shell & Term", "bash, zsh / kitty, alacritty, foot"),
-        ("Hardware", "Intel Ultra 7 255HX + RTX 5070 Ti / SD870 + Adreno 650"),
-        ("Focus Areas", "Kernel/driver tuning, Wayland compositors, ARM64 packaging"),
+        ("Desktop OS", "CachyOS (x86_64) · Linux kernel"),
+        ("Tablet OS", "postmarketOS / Alpine (aarch64 · musl)"),
+        ("Hardware", "MSI Vector 16 HX AI · Xiaomi Pad 6 (pipa)"),
+        ("Compositor", "Hyprland (Wayland) · Velocity OS"),
+        ("Shell / Term", "zsh, bash · kitty, foot"),
+        ("Focus", "systemd tuning · ARM64 packaging · automation"),
     ]
-
     spec_svg = []
     for idx, (label, val) in enumerate(specs):
-        y = 72 + idx * 19
+        y = 84 + idx * 19
         spec_svg.append(
-            f'<text x="220" y="{y}" fill="{primary}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700">{html.escape(label)}:</text>'
-            f'<text x="360" y="{y}" fill="{text_body}" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="12">{html.escape(val)}</text>'
+            f'<text x="214" y="{y}" fill="{primary}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700">{html.escape(label)}</text>'
+            f'<text x="326" y="{y}" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">·</text>'
+            f'<text x="342" y="{y}" fill="{text_body}" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="12.5">{html.escape(val)}</text>'
         )
 
-    return f"""<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="System Specifications Neofetch Card">
+    return f"""<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="System Specifications Fastfetch Card">
   <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="8" fill="{term_bg}" stroke="{border}" stroke-width="1.5"/>
 
-  <!-- Terminal header bar -->
   <line x1="0" y1="36" x2="{width}" y2="36" stroke="{divider}" stroke-width="1"/>
   <circle cx="20" cy="18" r="4.5" fill="{theme['red']}" opacity="0.85"/>
   <circle cx="36" cy="18" r="4.5" fill="{theme['yellow']}" opacity="0.85"/>
   <circle cx="52" cy="18" r="4.5" fill="{theme['green']}" opacity="0.85"/>
-  <text x="{width / 2:.0f}" y="22" text-anchor="middle" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">fastfetch --structure OS:Host:Kernel:DE:WM:CPU:GPU</text>
+  <text x="{width / 2:.0f}" y="22" text-anchor="middle" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">laxzo@arch ~ fastfetch</text>
 
-  <!-- Title prompt -->
-  <text x="220" y="52" fill="{primary}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700">laxzo@LaxzoCachy</text>
-  <text x="354" y="52" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">-----------------</text>
+  <!-- Official Arch Linux vector logo -->
+  <g transform="translate(56, 78) scale(4.6)">
+    <path d="{arch_d}" fill="{primary}" opacity="0.92"/>
+  </g>
+  <line x1="188" y1="54" x2="188" y2="216" stroke="{divider}" stroke-width="1"/>
 
-  <!-- ASCII Art -->
-  {''.join(ascii_svg)}
+  <text x="214" y="60" fill="{primary}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700">laxzo@workstation</text>
+  <line x1="214" y1="68" x2="862" y2="68" stroke="{divider}" stroke-width="1"/>
 
-  <!-- Specs details -->
   {''.join(spec_svg)}
-
-  <!-- Terminal palette strip -->
   {''.join(palette_rects)}
 </svg>
 """
 
 
 def render_spotify_card_svg(theme: dict, is_mono: bool, is_light: bool = False) -> str:
-    """Render modern Spotify / Currently Playing aesthetic card."""
-    width, height = 440, 160
+    """Clean minimalist music card (no fake timestamp/typo)."""
+    width, height = 440, 148
     card_bg = theme["card_bg"]
     border = theme["border"]
     divider = theme["divider"]
@@ -538,110 +573,82 @@ def render_spotify_card_svg(theme: dict, is_mono: bool, is_light: bool = False) 
     text_color = theme["text"]
     text_body = theme["text_body"]
     muted = theme["muted"]
-    spotify_green = "#1db954" if not (is_mono or is_light) else primary
+    accent = primary if (is_mono or is_light) else "#1db954"
 
-    # Equalizer animation bars
-    eq_heights = [12, 22, 16, 26, 18, 10, 24, 14, 20, 8]
+    eq_heights = [10, 18, 12, 22, 14, 8, 20, 12, 16, 9]
     eq_bars = []
     for idx, h in enumerate(eq_heights):
-        bx = 20 + idx * 6
+        bx = 122 + idx * 7
         dur = 1.1 + (idx % 4) * 0.25
         eq_bars.append(
-            f'<rect x="{bx}" y="{134 - h}" width="3.5" height="{h}" rx="1.5" fill="{spotify_green}">'
-            f'<animate attributeName="height" values="{h};{h // 2 + 3};{h}" dur="{dur:.2f}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="y" values="{134 - h};{134 - (h // 2 + 3)};{134 - h}" dur="{dur:.2f}s" repeatCount="indefinite"/>'
+            f'<rect x="{bx}" y="{118 - h}" width="4" height="{h}" rx="1.5" fill="{accent}" opacity="0.88">'
+            f'<animate attributeName="height" values="{h};{max(4, h // 2)};{h}" dur="{dur:.2f}s" repeatCount="indefinite"/>'
+            f'<animate attributeName="y" values="{118 - h};{118 - max(4, h // 2)};{118 - h}" dur="{dur:.2f}s" repeatCount="indefinite"/>'
             f'</rect>'
         )
 
-    return f"""<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spotify Now Playing Card">
-  <defs>
-    <linearGradient id="spot-cover-grad" x1="20" y1="20" x2="105" y2="105" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="{theme['surface']}"/>
-      <stop offset="100%" stop-color="{theme['term_bg']}"/>
-    </linearGradient>
-  </defs>
-
+    return f"""<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Soundtrack Card">
   <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="8" fill="{card_bg}" stroke="{border}" stroke-width="1.5"/>
 
-  <!-- Album cover square with vinyl record motif -->
-  <rect x="20" y="20" width="85" height="85" rx="6" fill="url(#spot-cover-grad)" stroke="{border}" stroke-width="1"/>
-  <circle cx="62.5" cy="62.5" r="28" fill="{theme['term_bg']}" stroke="{divider}" stroke-width="1.5"/>
-  <circle cx="62.5" cy="62.5" r="14" fill="{theme['surface']}" stroke="{border}" stroke-width="1"/>
-  <circle cx="62.5" cy="62.5" r="4" fill="{primary}"/>
+  <rect x="20" y="30" width="88" height="88" rx="8" fill="{theme['surface']}" stroke="{border}" stroke-width="1"/>
+  <circle cx="64" cy="74" r="30" fill="{theme['term_bg']}" stroke="{divider}" stroke-width="1.5"/>
+  <circle cx="64" cy="74" r="15" fill="{theme['surface']}" stroke="{border}" stroke-width="1"/>
+  <circle cx="64" cy="74" r="4.5" fill="{accent}"/>
 
-  <!-- Spotify Header -->
-  <g transform="translate(122, 22)">
-    <path d="M10 0C4.477 0 0 4.477 0 10c0 5.523 4.477 10 10 10s10-4.477 10-10c0-5.523-4.477-10-10-10zm4.586 14.424a.625.625 0 0 1-.86.208c-2.355-1.44-5.32-1.766-8.813-.967a.625.625 0 1 1-.278-1.22c3.818-.873 7.098-.507 9.743 1.118a.625.625 0 0 1 .208.861zm1.226-2.723a.782.782 0 0 1-1.077.257c-2.695-1.656-6.804-2.136-9.992-1.168a.781.781 0 1 1-.453-1.497c3.642-1.106 8.188-.574 11.265 1.331a.782.782 0 0 1 .257 1.077zm.105-2.835C12.69 6.91 7.375 6.732 4.292 7.669a.938.938 0 1 1-.543-1.794c3.54-1.074 9.42-.865 13.256 1.411a.938.938 0 1 1-.99 1.58z" fill="{spotify_green}"/>
-    <text x="30" y="14" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em">SPOTIFY · RECENTLY PLAYED</text>
+  <g transform="translate(122, 28)">
+    <g transform="scale(0.85)">
+      <path d="M10 0C4.477 0 0 4.477 0 10c0 5.523 4.477 10 10 10s10-4.477 10-10c0-5.523-4.477-10-10-10zm4.586 14.424a.625.625 0 0 1-.86.208c-2.355-1.44-5.32-1.766-8.813-.967a.625.625 0 1 1-.278-1.22c3.818-.873 7.098-.507 9.743 1.118a.625.625 0 0 1 .208.861zm1.226-2.723a.782.782 0 0 1-1.077.257c-2.695-1.656-6.804-2.136-9.992-1.168a.781.781 0 1 1-.453-1.497c3.642-1.106 8.188-.574 11.265 1.331a.782.782 0 0 1 .257 1.077zm.105-2.835C12.69 6.91 7.375 6.732 4.292 7.669a.938.938 0 1 1-.543-1.794c3.54-1.074 9.42-.865 13.256 1.411a.938.938 0 1 1-.99 1.58z" fill="{accent}"/>
+    </g>
+    <text x="24" y="12.5" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600" letter-spacing="0.06em">SOUNDTRACK · CODING VIBE</text>
   </g>
 
-  <!-- Track Title & Artist -->
-  <text x="122" y="60" fill="{text_color}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="14.5" font-weight="700">Lo-Fi Coding Beats &amp; Ambient</text>
-  <text x="122" y="78" fill="{text_body}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12">Laxzo &apos;s Daily Soundtrack</text>
+  <text x="122" y="66" fill="{text_color}" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="15" font-weight="700">Lo-Fi Beats &amp; Ambient</text>
+  <text x="122" y="85" fill="{text_body}" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="12">Laxzo&apos;s coding playlist · placeholder</text>
 
-  <!-- Progress bar -->
-  <rect x="122" y="94" width="298" height="4" rx="2" fill="{theme['surface']}"/>
-  <rect x="122" y="94" width="186" height="4" rx="2" fill="{spotify_green}"/>
-  <text x="122" y="112" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">2:18</text>
-  <text x="420" y="112" text-anchor="end" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">3:42</text>
-
-  <!-- Live Equalizer waves -->
   {''.join(eq_bars)}
-  <text x="90" y="132" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5">Playing on repeat</text>
+  <text x="200" y="114" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5">Spotify live sync ready</text>
 </svg>
 """
 
 
 def render_discord_card_svg(theme: dict, is_mono: bool, is_light: bool = False) -> str:
-    """Render Discord status & presence card."""
-    width, height = 440, 160
+    """Clean Discord presence card with crisp avatar mark and balanced padding."""
+    width, height = 440, 148
     card_bg = theme["card_bg"]
     border = theme["border"]
-    divider = theme["divider"]
     primary = theme["primary"] if (is_light or not is_mono) else "#f4f4f5"
     text_color = theme["text"]
     text_body = theme["text_body"]
     muted = theme["muted"]
-    discord_blurple = "#5865f2" if not (is_mono or is_light) else primary
-    online_green = "#23a55a" if not (is_mono or is_light) else primary
+    discord_color = primary if (is_mono or is_light) else "#5865f2"
+    online_color = "#71717a" if is_light else ("#a1a1aa" if is_mono else "#23a55a")
 
-    return f"""<svg width="{width}" height="{height}" viewBox="0 0 440 160" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Discord Status Card">
+    return f"""<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Discord Status Card">
   <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="8" fill="{card_bg}" stroke="{border}" stroke-width="1.5"/>
 
-  <!-- Avatar with online dot -->
-  <g transform="translate(20, 20)">
-    <rect width="64" height="64" rx="32" fill="{theme['surface']}" stroke="{border}" stroke-width="1.5"/>
-    <!-- Stylized pixel avatar silhouette -->
-    <circle cx="32" cy="27" r="13" fill="{primary}"/>
-    <!-- Visor/shades -->
-    <rect x="23" y="24" width="18" height="6" rx="2" fill="{theme['term_bg']}"/>
-    <circle cx="32" cy="48" r="17" fill="{primary}"/>
-    <!-- Status badge ring -->
-    <circle cx="52" cy="52" r="8" fill="{card_bg}"/>
-    <circle cx="52" cy="52" r="6" fill="{online_green}"/>
+  <!-- Monogram badge avatar -->
+  <g transform="translate(20, 30)">
+    <rect width="74" height="74" rx="16" fill="{theme['surface']}" stroke="{border}" stroke-width="1.5"/>
+    <text x="37" y="46" text-anchor="middle" fill="{primary}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24" font-weight="700">LX</text>
+    <circle cx="64" cy="64" r="9" fill="{card_bg}"/>
+    <circle cx="64" cy="64" r="5.5" fill="{online_color}"/>
   </g>
 
-  <!-- Discord Brand Header -->
-  <g transform="translate(100, 22)">
-    <svg x="0" y="0" width="18" height="18" viewBox="0 0 24 24" fill="{discord_blurple}">
-      <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
-    </svg>
-    <text x="26" y="14" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em">DISCORD · ACTIVE</text>
+  <g transform="translate(114, 28)">
+    <g transform="scale(0.75)">
+      <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" fill="{discord_color}"/>
+    </g>
+    <text x="26" y="12.5" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600" letter-spacing="0.06em">DISCORD · STATUS</text>
   </g>
 
-  <!-- Username & Tag -->
-  <text x="100" y="60" fill="{text_color}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15" font-weight="700">Laxzo</text>
-  <text x="156" y="60" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">@jnp101</text>
+  <text x="114" y="66" fill="{text_color}" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="15" font-weight="700">Laxzo</text>
+  <text x="166" y="66" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">@jnp101</text>
 
-  <!-- Status pill -->
-  <rect x="100" y="74" width="320" height="26" rx="5" fill="{theme['surface']}" stroke="{border}" stroke-width="1"/>
-  <text x="110" y="91" fill="{text_body}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5">⚡ Tinkering with Linux kernels &amp; Wayland compositors</text>
+  <rect x="114" y="79" width="304" height="27" rx="6" fill="{theme['surface']}" stroke="{border}" stroke-width="1"/>
+  <text x="126" y="96.5" fill="{text_body}" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="11.5">Tinkering with Linux, Wayland &amp; scripts</text>
 
-  <!-- Rich presence footer -->
-  <circle cx="28" cy="128" r="3" fill="{online_green}"/>
-  <text x="38" y="132" fill="{online_green}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600">Online</text>
-  <text x="86" y="132" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">·</text>
-  <text x="98" y="132" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">VS Code / Terminal Session</text>
+  <circle cx="118" cy="121" r="2.8" fill="{online_color}"/>
+  <text x="126" y="124.5" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5">Lanyard live sync ready</text>
 </svg>
 """
 
@@ -653,20 +660,17 @@ def render_activity_graph_svg(username: str, user: dict, theme: dict, is_mono: b
     if not recent:
         recent = [{"date": "2026-01-01", "contributionCount": 0}]
 
-    width, height = 900, 270
-    pad_l, pad_r, pad_t, pad_b = 58, 30, 56, 46
+    width, height = 900, 260
+    pad_l, pad_r, pad_t, pad_b = 58, 30, 54, 46
     plot_w = width - pad_l - pad_r
     plot_h = height - pad_t - pad_b
 
     counts = [d["contributionCount"] for d in recent]
     max_val = max(counts) if max(counts) > 0 else 4
-    if max_val <= 5:
-        y_max = 5
-    elif max_val <= 10:
-        y_max = 10
-    else:
-        step = 5 if max_val <= 30 else 10
-        y_max = ((max_val + step - 1) // step) * step
+    # Always choose a multiple of 4 so the 5 horizontal grid ticks are exact clean integers
+    step = 1 if max_val <= 12 else (2 if max_val <= 24 else 4)
+    tick_step = max(1, ((max_val + 4 * step - 1) // (4 * step)) * step)
+    y_max = tick_step * 4
 
     n = len(recent)
     pts: list[tuple[float, float]] = []
@@ -694,11 +698,11 @@ def render_activity_graph_svg(username: str, user: dict, theme: dict, is_mono: b
 
     grid_svg = []
     for tick_i in range(5):
-        val = (y_max * tick_i) / 4.0
+        val = tick_step * tick_i
         y = pad_t + plot_h - (tick_i / 4.0) * plot_h
         grid_svg.append(
             f'<line x1="{pad_l}" y1="{y:.2f}" x2="{width - pad_r}" y2="{y:.2f}" stroke="{grid_color}" stroke-width="1"/>'
-            f'<text x="{pad_l - 10}" y="{y + 4:.2f}" text-anchor="end" fill="{muted}" font-size="10.5">{int(round(val))}</text>'
+            f'<text x="{pad_l - 10}" y="{y + 4:.2f}" text-anchor="end" fill="{muted}" font-size="10.5">{val}</text>'
         )
 
     x_labels = []
@@ -730,8 +734,8 @@ def render_activity_graph_svg(username: str, user: dict, theme: dict, is_mono: b
   <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="6" fill="{theme['card_bg']}" stroke="{theme['border']}" stroke-width="1.5"/>
 
   <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif">
-    <text x="{width / 2:.0f}" y="30" text-anchor="middle" fill="{text_color}" font-size="14.5" font-weight="600">Laxzo&apos;s Contribution Graph</text>
-    <text x="{width - pad_r}" y="30" text-anchor="end" fill="{theme['dim']}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5">last 31 days · {html.escape(updated_at)}</text>
+    <text x="{width / 2:.0f}" y="29" text-anchor="middle" fill="{text_color}" font-size="14.5" font-weight="600">Laxzo&apos;s Contribution Graph</text>
+    <text x="{width - pad_r}" y="29" text-anchor="end" fill="{theme['dim']}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5">last 31 days · {html.escape(updated_at)}</text>
 
     {''.join(grid_svg)}
     {''.join(x_labels)}
@@ -756,6 +760,7 @@ def write_3d_settings(theme: dict, is_mono: bool) -> None:
         "strongColor": "#f4f4f5" if is_mono else theme["primary"],
         "weakColor": theme["muted"],
         "radarColor": "#f4f4f5" if is_mono else theme["secondary"],
+        "growingAnimation": False,
         "contribColors": theme["contrib_3d"],
     }
     light_cfg = {
@@ -766,6 +771,7 @@ def write_3d_settings(theme: dict, is_mono: bool) -> None:
         "strongColor": LIGHT_THEME["primary"],
         "weakColor": LIGHT_THEME["muted"],
         "radarColor": LIGHT_THEME["secondary"],
+        "growingAnimation": False,
         "contribColors": LIGHT_THEME["contrib_3d"],
     }
     (ASSETS_DIR / "3d-settings.json").write_text(
@@ -781,12 +787,6 @@ def render_readme(theme_key: str, theme: dict, activity_md: str) -> str:
         "{{THEME_KEY}}": theme_key,
         "{{THEME_LABEL}}": theme["label"],
         "{{BG_HEX}}": badge_color,
-        "{{LIGHT_BG_HEX}}": LIGHT_THEME["bg"].lstrip("#"),
-        "{{LIGHT_BORDER_HEX}}": LIGHT_THEME["border"].lstrip("#"),
-        "{{LIGHT_DIVIDER_HEX}}": LIGHT_THEME["divider"].lstrip("#"),
-        "{{LIGHT_TEXT_HEX}}": LIGHT_THEME["text"].lstrip("#"),
-        "{{LIGHT_MUTED_HEX}}": LIGHT_THEME["muted"].lstrip("#"),
-        "{{LIGHT_PRIMARY_HEX}}": LIGHT_THEME["primary"].lstrip("#"),
         "{{BORDER_HEX}}": theme["border"].lstrip("#"),
         "{{DIVIDER_HEX}}": theme["divider"].lstrip("#"),
         "{{TEXT_HEX}}": theme["text"].lstrip("#"),
@@ -822,6 +822,9 @@ def write_asset_set(out_dir: Path, username: str, user: dict, theme: dict, is_mo
     (out_dir / "astronaut.svg").write_text(
         render_astronaut_svg(theme, is_mono, is_light=is_light), encoding="utf-8"
     )
+    (out_dir / "tech-stack.svg").write_text(
+        render_tech_stack_svg(theme, is_mono, is_light=is_light), encoding="utf-8"
+    )
     (out_dir / "stats-card.svg").write_text(
         render_stats_svg(username, user, theme, is_mono, is_light=is_light), encoding="utf-8"
     )
@@ -854,7 +857,7 @@ def main() -> None:
     is_mono = theme_key == "monochrome"
 
     user = fetch_github_stats(username, token)
-    activity_md = fetch_recent_activity(username, token, limit=5)
+    activity_md = fetch_recent_activity(username, token, limit=6)
 
     write_asset_set(ASSETS_DIR, username, user, theme, is_mono=is_mono, is_light=False)
     write_asset_set(LIGHT_ASSETS_DIR, username, user, LIGHT_THEME, is_mono=True, is_light=True)
@@ -869,10 +872,8 @@ def main() -> None:
             f.write(f"theme_key={theme_key}\n")
             f.write(f"snake_color={theme['snake_color']}\n")
             f.write(f"snake_dots={theme['snake_dots']}\n")
-            f.write(f"light_snake_color={LIGHT_THEME['snake_color']}\n")
-            f.write(f"light_snake_dots={LIGHT_THEME['snake_dots']}\n")
 
-    print(f"Generated dark + light profile assets (including specs, spotify, discord) and README.md with theme: {theme_key}")
+    print(f"Generated profile assets and README.md with theme: {theme_key}")
 
 
 if __name__ == "__main__":

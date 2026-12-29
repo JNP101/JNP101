@@ -30,6 +30,23 @@
 
 <br />
 
+<h2 align="center">Hardware &amp; System Specs</h2>
+
+<div align="center">
+  <img src="./assets/specs.svg" alt="System Specs (Fastfetch)" width="100%" />
+</div>
+
+<br />
+
+<h2 align="center">Now Playing &amp; Community</h2>
+
+<div align="center">
+  <img src="./assets/spotify.svg" alt="Spotify Currently Playing" width="49%" />
+  <img src="./assets/discord.svg" alt="Discord Status" width="49%" />
+</div>
+
+<br />
+
 <h2 align="center">Languages &amp; Tools</h2>
 
 <p align="center">
@@ -68,6 +85,14 @@
 
 <br />
 
+<h2 align="center">3D Contribution Graph</h2>
+
+<div align="center">
+  <img src="./profile-3d-contrib/profile-night-view.svg" alt="3D Profile Contribution Graph" width="100%" />
+</div>
+
+<br />
+
 <h2 align="center">Garden &amp; Activity</h2>
 
 <table>
@@ -92,11 +117,11 @@
 <br />
 
 <!--START_SECTION:activity-->
+- `2026-12-29` · Pushed updates to [`JNP101/ios-pipa`](https://github.com/JNP101/ios-pipa) (`pipa-air-11`)
 - `2026-12-28` · Pushed updates to [`JNP101/ios-pipa`](https://github.com/JNP101/ios-pipa) (`pipa-air-11`)
 - `2026-12-27` · Pushed updates to [`JNP101/pipa-pmos-config`](https://github.com/JNP101/pipa-pmos-config) (`main`)
 - `2026-12-28` · Pushed updates to [`JNP101/JNP101`](https://github.com/JNP101/JNP101) (`main`)
 - `2026-12-27` · Pushed updates to [`JNP101/ios-pipa`](https://github.com/JNP101/ios-pipa) (`pipa-air-11`)
-- `2026-12-27` · Pushed updates to [`JNP101/velocity-desktop`](https://github.com/JNP101/velocity-desktop) (`main`)
 <!--END_SECTION:activity-->
 
 </details>

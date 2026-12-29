@@ -1,0 +1,49 @@
+<svg width="900" height="260" viewBox="0 0 900 260" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Welcome to Laxzo's GitHub">
+  <defs>
+    <linearGradient id="sky" x1="450" y1="0" x2="450" y2="175" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e5e7eb"/>
+      <stop offset="52%" stop-color="#f3f4f6"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <radialGradient id="mist" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(450 156) scale(360 72)">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="river" x1="450" y1="158" x2="450" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="48%" stop-color="#e4e4e7" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#a1a1aa" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="river-rim" x1="450" y1="158" x2="450" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.08"/>
+    </linearGradient>
+    <clipPath id="banner-clip">
+      <rect width="900" height="260" rx="10"/>
+    </clipPath>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="1.4"/>
+    </filter>
+  </defs>
+
+  <g clip-path="url(#banner-clip)">
+    <rect width="900" height="260" fill="url(#sky)"/>
+    <ellipse cx="450" cy="156" rx="360" ry="72" fill="url(#mist)"/>
+
+    <text x="450" y="88" text-anchor="middle" fill="#18181b" font-family="ui-monospace, 'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="25" font-weight="500" letter-spacing="0.03em">Welcome to Laxzo&apos;s GitHub</text>
+    <text x="450" y="120" text-anchor="middle" fill="#52525b" font-family="ui-monospace, 'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="21" font-weight="500" letter-spacing="0.12em">&lt;/&gt;</text>
+
+    <path d="M0 172 C100 144, 195 140, 290 158 C360 172, 405 162, 450 158 C510 154, 575 168, 650 150 C735 130, 825 144, 900 162 L900 260 L0 260 Z" fill="#d4d4d8" opacity="0.65"/>
+    <path d="M0 186 C110 152, 225 148, 350 172 C395 180, 428 176, 462 170 C540 156, 615 164, 710 152 C790 142, 855 156, 900 168 L900 260 L0 260 Z" fill="#71717a"/>
+    <path d="M0 186 C110 152, 225 148, 350 172 C395 180, 428 176, 462 170 C540 156, 615 164, 710 152 C790 142, 855 156, 900 168" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2" filter="url(#soft)"/>
+    <path d="M0 198 C95 170, 210 176, 330 202 C382 212, 412 222, 428 260 L0 260 Z" fill="#27272a"/>
+    <path d="M900 192 C780 168, 660 178, 558 206 C512 218, 492 232, 478 260 L900 260 Z" fill="#27272a"/>
+
+    <path d="M446 164 C462 169, 448 175, 424 182 C386 193, 396 202, 456 211 C526 222, 540 236, 486 260 L402 260 C464 238, 474 226, 422 215 C364 203, 360 191, 410 179 C436 173, 448 168, 440 164 Z" fill="url(#river)"/>
+    <path d="M446 164 C462 169, 448 175, 424 182 C386 193, 396 202, 456 211 C526 222, 540 236, 486 260" fill="none" stroke="url(#river-rim)" stroke-width="1.2" opacity="0.6"/>
+
+    <path d="M0 220 C120 206, 260 224, 385 260 L0 260 Z" fill="#18181b" opacity="0.88"/>
+    <path d="M900 218 C770 206, 635 224, 515 260 L900 260 Z" fill="#18181b" opacity="0.88"/>
+    <rect width="900" height="260" fill="none" stroke="#d4d4d8" stroke-width="1.5" rx="10"/>
+  </g>
+</svg>

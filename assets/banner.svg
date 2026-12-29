@@ -27,32 +27,21 @@
   </defs>
 
   <g clip-path="url(#banner-clip)">
-    <!-- Sky -->
     <rect width="900" height="260" fill="url(#sky)"/>
     <ellipse cx="450" cy="156" rx="360" ry="72" fill="url(#mist)"/>
 
-    <!-- Centered Greeting -->
     <text x="450" y="88" text-anchor="middle" fill="#1f2024" font-family="ui-monospace, 'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="25" font-weight="500" letter-spacing="0.03em">Welcome to Laxzo&apos;s GitHub</text>
     <text x="450" y="120" text-anchor="middle" fill="#3a3c42" font-family="ui-monospace, 'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="21" font-weight="500" letter-spacing="0.12em">&lt;/&gt;</text>
 
-    <!-- Distant mountain silhouette -->
     <path d="M0 172 C100 144, 195 140, 290 158 C360 172, 405 162, 450 158 C510 154, 575 168, 650 150 C735 130, 825 144, 900 162 L900 260 L0 260 Z" fill="#333438" opacity="0.65"/>
-
-    <!-- Midground sweeping dunes -->
     <path d="M0 186 C110 152, 225 148, 350 172 C395 180, 428 176, 462 170 C540 156, 615 164, 710 152 C790 142, 855 156, 900 168 L900 260 L0 260 Z" fill="#17171a"/>
-
-    <!-- Soft mist ridge highlight -->
     <path d="M0 186 C110 152, 225 148, 350 172 C395 180, 428 176, 462 170 C540 156, 615 164, 710 152 C790 142, 855 156, 900 168" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2" filter="url(#soft)"/>
-
-    <!-- Foreground valley slopes -->
     <path d="M0 198 C95 170, 210 176, 330 202 C382 212, 412 222, 428 260 L0 260 Z" fill="#070709"/>
     <path d="M900 192 C780 168, 660 178, 558 206 C512 218, 492 232, 478 260 L900 260 Z" fill="#070709"/>
 
-    <!-- Winding silver river cutting through center -->
     <path d="M446 164 C462 169, 448 175, 424 182 C386 193, 396 202, 456 211 C526 222, 540 236, 486 260 L402 260 C464 238, 474 226, 422 215 C364 203, 360 191, 410 179 C436 173, 448 168, 440 164 Z" fill="url(#river)"/>
     <path d="M446 164 C462 169, 448 175, 424 182 C386 193, 396 202, 456 211 C526 222, 540 236, 486 260" fill="none" stroke="url(#river-rim)" stroke-width="1.2" opacity="0.6"/>
 
-    <!-- Subtle foreground dune fade -->
     <path d="M0 220 C120 206, 260 224, 385 260 L0 260 Z" fill="#050507" opacity="0.88"/>
     <path d="M900 218 C770 206, 635 224, 515 260 L900 260 Z" fill="#050507" opacity="0.88"/>
     <rect width="900" height="260" fill="none" stroke="#2b2b30" stroke-width="1.5" rx="10"/>

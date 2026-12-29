@@ -50,7 +50,7 @@
 <h2 align="center">Languages &amp; Tools</h2>
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=c,cpp,py,bash,ts,rust,linux,docker,git,github,githubactions,vscode&theme=dark&perline=13" alt="Tech Stack Icons" />
+  <img src="https://skillicons.dev/icons?i=c,cpp,py,bash,ts,rust,linux,alpine,docker,git,github,githubactions,vscode&theme=dark&perline=13" alt="Tech Stack Icons" />
 </p>
 
 <br />

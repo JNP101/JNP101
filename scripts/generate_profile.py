@@ -7,6 +7,7 @@ import argparse
 import html
 import json
 import os
+import sys
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -603,7 +604,7 @@ def render_spotify_card_svg(theme: dict, is_mono: bool, is_light: bool = False) 
   </g>
 
   <text x="122" y="66" fill="{text_color}" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="15" font-weight="700">Lo-Fi Beats &amp; Ambient</text>
-  <text x="122" y="85" fill="{text_body}" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="12">Laxzo&apos;s coding playlist · placeholder</text>
+  <text x="122" y="85" fill="{text_body}" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="12">Late-night coding &amp; focus soundtrack</text>
 
   {''.join(eq_bars)}
   <text x="200" y="114" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5">Spotify live sync ready</text>
@@ -797,6 +798,12 @@ def render_readme(theme_key: str, theme: dict, activity_md: str) -> str:
         "{{GREEN_HEX}}": theme["green"].lstrip("#"),
         "{{YELLOW_HEX}}": theme["yellow"].lstrip("#"),
         "{{RED_HEX}}": theme["red"].lstrip("#"),
+        "{{LIGHT_BG_HEX}}": LIGHT_THEME["bg"].lstrip("#"),
+        "{{LIGHT_BORDER_HEX}}": LIGHT_THEME["border"].lstrip("#"),
+        "{{LIGHT_DIVIDER_HEX}}": LIGHT_THEME["divider"].lstrip("#"),
+        "{{LIGHT_TEXT_HEX}}": LIGHT_THEME["text"].lstrip("#"),
+        "{{LIGHT_MUTED_HEX}}": LIGHT_THEME["muted"].lstrip("#"),
+        "{{LIGHT_PRIMARY_HEX}}": LIGHT_THEME["primary"].lstrip("#"),
         "{{RECENT_ACTIVITY}}": activity_md,
     }
     for key, val in replacements.items():
@@ -856,7 +863,29 @@ def main() -> None:
     theme = THEMES[theme_key]
     is_mono = theme_key == "monochrome"
 
-    user = fetch_github_stats(username, token)
+    def write_github_output() -> None:
+        gh_output = os.environ.get("GITHUB_OUTPUT")
+        if gh_output:
+            with open(gh_output, "a", encoding="utf-8") as f:
+                f.write(f"theme_key={theme_key}\n")
+                f.write(f"snake_color={theme['snake_color']}\n")
+                f.write(f"snake_dots={theme['snake_dots']}\n")
+                f.write(f"light_snake_color={LIGHT_THEME['snake_color']}\n")
+                f.write(f"light_snake_dots={LIGHT_THEME['snake_dots']}\n")
+
+    try:
+        user = fetch_github_stats(username, token)
+    except Exception as exc:
+        if args.theme == "keep-current" and (ASSETS_DIR / "stats-card.svg").exists():
+            print(
+                f"Warning: failed to fetch GitHub stats ({type(exc).__name__}); "
+                "keeping existing profile assets.",
+                file=sys.stderr,
+            )
+            write_github_output()
+            return
+        raise
+
     activity_md = fetch_recent_activity(username, token, limit=6)
 
     write_asset_set(ASSETS_DIR, username, user, theme, is_mono=is_mono, is_light=False)
@@ -866,12 +895,7 @@ def main() -> None:
     THEME_FILE.write_text(theme_key + "\n", encoding="utf-8")
     README_PATH.write_text(render_readme(theme_key, theme, activity_md), encoding="utf-8")
 
-    gh_output = os.environ.get("GITHUB_OUTPUT")
-    if gh_output:
-        with open(gh_output, "a", encoding="utf-8") as f:
-            f.write(f"theme_key={theme_key}\n")
-            f.write(f"snake_color={theme['snake_color']}\n")
-            f.write(f"snake_dots={theme['snake_dots']}\n")
+    write_github_output()
 
     print(f"Generated profile assets and README.md with theme: {theme_key}")
 

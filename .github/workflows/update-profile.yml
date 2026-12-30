@@ -54,6 +54,7 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           outputs: |
             assets/snake.svg?palette=github-dark&color_snake=${{ steps.profile.outputs.snake_color }}&color_dots=${{ steps.profile.outputs.snake_dots }}
+            assets/light/snake.svg?palette=github-light&color_snake=${{ steps.profile.outputs.light_snake_color }}&color_dots=${{ steps.profile.outputs.light_snake_dots }}
 
       - name: Grow git-bonsai
         uses: egorthinks/git-bonsai@v1

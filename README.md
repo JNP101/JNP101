@@ -12,6 +12,17 @@
       <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=15&duration=3200&pause=1400&color=f4f4f5&center=true&vCenter=true&width=640&height=34&lines=Linux+%26+ARM64+Tinkerer;Wayland+%7C+postmarketOS+%7C+Automation;Building+useful+tools+along+the+way" alt="Typing SVG" />
     </picture>
   </a>
+  <br />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/static/v1?label=focus&message=linux%20%C2%B7%20arm64%20%C2%B7%20wayland&color=050507&labelColor=2b2b30&style=flat-square" />
+    <source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/static/v1?label=focus&message=linux%20%C2%B7%20arm64%20%C2%B7%20wayland&color=ffffff&labelColor=d4d4d8&style=flat-square" />
+    <img src="https://img.shields.io/static/v1?label=focus&message=linux%20%C2%B7%20arm64%20%C2%B7%20wayland&color=050507&labelColor=2b2b30&style=flat-square" alt="Focus: linux · arm64 · wayland" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/static/v1?label=device&message=xiaomi-pipa&color=050507&labelColor=2b2b30&style=flat-square" />
+    <source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/static/v1?label=device&message=xiaomi-pipa&color=ffffff&labelColor=d4d4d8&style=flat-square" />
+    <img src="https://img.shields.io/static/v1?label=device&message=xiaomi-pipa&color=050507&labelColor=2b2b30&style=flat-square" alt="Device: xiaomi-pipa" />
+  </picture>
 </div>
 
 <br />
@@ -38,7 +49,13 @@
   </tr>
 </table>
 
-<br />
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/divider.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/light/divider.svg" />
+    <img src="./assets/divider.svg" alt="" width="100%" />
+  </picture>
+</div>
 
 <h2 align="center">Languages &amp; Tools</h2>
 
@@ -50,18 +67,55 @@
   </picture>
 </div>
 
-<br />
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/divider.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/light/divider.svg" />
+    <img src="./assets/divider.svg" alt="" width="100%" />
+  </picture>
+</div>
 
 <h2 align="center">Selected Repos</h2>
 
-| Repository | What it is | Stack |
-| :--- | :--- | :--- |
-| [**pipa-pmos-config**](https://github.com/JNP101/pipa-pmos-config) | postmarketOS hardware, driver, systemd, and desktop configs for Xiaomi Pad 6 (`xiaomi-pipa`) | `Shell` `systemd` `CSS` |
-| [**pipa-apk-repo**](https://github.com/JNP101/pipa-apk-repo) | Automated `aarch64` / `musl` `.apk` package repo built &amp; signed with GitHub Actions | `Shell` `Alpine` `CI` |
-| [**velocity-desktop**](https://github.com/JNP101/velocity-desktop) | Glass-effect Wayland desktop environment fork tuned for tablet use | `C++` `C` `GLSL` |
-| [**ios-pipa**](https://github.com/JNP101/ios-pipa) | Low-level kernel &amp; driver bring-up experiments on SM8250-AC (`xiaomi-pipa`) | `C++` `C` `LLVM` |
+<div align="center">
+  <a href="https://github.com/JNP101/pipa-pmos-config">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/repo-pipa-pmos-config.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/light/repo-pipa-pmos-config.svg" />
+      <img src="./assets/repo-pipa-pmos-config.svg" alt="pipa-pmos-config — postmarketOS hardware, driver, systemd, and desktop configs for Xiaomi Pad 6" width="49%" />
+    </picture>
+  </a>
+  <a href="https://github.com/JNP101/pipa-apk-repo">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/repo-pipa-apk-repo.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/light/repo-pipa-apk-repo.svg" />
+      <img src="./assets/repo-pipa-apk-repo.svg" alt="pipa-apk-repo — Automated aarch64 / musl .apk package repo built and signed with GitHub Actions" width="49%" />
+    </picture>
+  </a>
+  <br />
+  <a href="https://github.com/JNP101/velocity-desktop">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/repo-velocity-desktop.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/light/repo-velocity-desktop.svg" />
+      <img src="./assets/repo-velocity-desktop.svg" alt="velocity-desktop — Glass-effect Wayland desktop environment fork tuned for tablet use" width="49%" />
+    </picture>
+  </a>
+  <a href="https://github.com/JNP101/ios-pipa">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/repo-ios-pipa.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/light/repo-ios-pipa.svg" />
+      <img src="./assets/repo-ios-pipa.svg" alt="ios-pipa — Low-level kernel and driver bring-up experiments on SM8250-AC (xiaomi-pipa)" width="49%" />
+    </picture>
+  </a>
+</div>
 
-<br />
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/divider.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/light/divider.svg" />
+    <img src="./assets/divider.svg" alt="" width="100%" />
+  </picture>
+</div>
 
 <h2 align="center">Environment</h2>
 
@@ -73,7 +127,13 @@
   </picture>
 </div>
 
-<br />
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/divider.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/light/divider.svg" />
+    <img src="./assets/divider.svg" alt="" width="100%" />
+  </picture>
+</div>
 
 <h2 align="center">Statistics</h2>
 
@@ -110,7 +170,13 @@
   </picture>
 </div>
 
-<br />
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/divider.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/light/divider.svg" />
+    <img src="./assets/divider.svg" alt="" width="100%" />
+  </picture>
+</div>
 
 <h2 align="center">Contribution Snake</h2>
 
@@ -124,28 +190,13 @@
 
 <br />
 
-<h2 align="center">Extras</h2>
-
-<div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/spotify.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/light/spotify.svg" />
-    <img src="./assets/spotify.svg" alt="Coding Vibe Playlist Card" width="49%" />
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/discord.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/light/discord.svg" />
-    <img src="./assets/discord.svg" alt="Discord Status Card" width="49%" />
-  </picture>
-</div>
-
-<br />
-
 <details>
 <summary><b>Git Bonsai</b> (<code>egorthinks/git-bonsai</code>)</summary>
 <br />
 <div align="center">
   <img src="./assets/bonsai/bonsai-growth.gif" alt="Git Bonsai" width="240" />
+  <br />
+  <sub>Growing with commit history · generated daily</sub>
 </div>
 </details>
 
@@ -164,17 +215,18 @@
 
 </details>
 
-<details>
-<summary><b>Theme Preset: Monochrome</b> — Monochrome / Tokyo Night / Catppuccin Mocha / Terminal Matrix</summary>
-<br />
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/divider.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/light/divider.svg" />
+    <img src="./assets/divider.svg" alt="" width="100%" />
+  </picture>
+</div>
 
-| Theme | Key | Palette |
-| :--- | :--- | :--- |
-| **Monochrome** | `monochrome` | `#0a0a0c` · `#f4f4f5` · `#a1a1aa` · `#2b2b30` |
-| **Tokyo Night** | `tokyo-night` | `#0d1117` · `#7aa2f7` · `#7dcfff` · `#bb9af7` |
-| **Catppuccin Mocha** | `catppuccin-mocha` | `#1e1e2e` · `#cba6f7` · `#89b4fa` · `#a6e3a1` |
-| **Terminal Matrix** | `terminal-matrix` | `#080c0a` · `#00ff88` · `#39d353` · `#7ee787` |
-
-Switch anytime via **Actions → Update Profile → Run workflow** (or locally with `python3 scripts/generate_profile.py --theme <key>`).
-
-</details>
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/footer.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/light/footer.svg" />
+    <img src="./assets/footer.svg" alt="Footer Banner" width="100%" />
+  </picture>
+</div>

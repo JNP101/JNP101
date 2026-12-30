@@ -7,7 +7,9 @@ import argparse
 import html
 import json
 import os
+import re
 import sys
+import textwrap
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -47,8 +49,13 @@ query($login: String!) {
       totalCount
       nodes {
         name
+        description
         isFork
         stargazerCount
+        forkCount
+        primaryLanguage {
+          name
+        }
       }
     }
   }
@@ -56,6 +63,33 @@ query($login: String!) {
 """
 
 HIDDEN_REPO_KEYWORDS = ("kku",)
+
+FEATURED_REPOS = [
+    {
+        "name": "pipa-pmos-config",
+        "description": "postmarketOS hardware, driver, systemd, and desktop configs for Xiaomi Pad 6 (xiaomi-pipa)",
+        "tags": ["systemd", "CSS", "ARM64"],
+        "language": "Shell",
+    },
+    {
+        "name": "pipa-apk-repo",
+        "description": "Automated aarch64 / musl .apk package repo built & signed with GitHub Actions",
+        "tags": ["Alpine", "musl", "CI"],
+        "language": "Shell",
+    },
+    {
+        "name": "velocity-desktop",
+        "description": "Glass-effect Wayland desktop environment fork tuned for tablet use",
+        "tags": ["Wayland", "C", "GLSL"],
+        "language": "C++",
+    },
+    {
+        "name": "ios-pipa",
+        "description": "Low-level kernel & driver bring-up experiments on SM8250-AC (xiaomi-pipa)",
+        "tags": ["C", "LLVM", "SM8250"],
+        "language": "C++",
+    },
+]
 
 
 def load_icon_paths() -> dict[str, str]:
@@ -378,12 +412,12 @@ def render_tech_stack_svg(theme: dict, is_mono: bool, is_light: bool = False) ->
     ]
 
     cols = 7
-    tile_w = 104
-    tile_h = 74
-    gap_x = 14
+    tile_w = 108
+    tile_h = 72
+    gap_x = 16
     gap_y = 14
-    pad_x = 44
-    pad_y = 16
+    pad_x = 24
+    pad_y = 18
     width = pad_x * 2 + cols * tile_w + (cols - 1) * gap_x
     rows = (len(items) + cols - 1) // cols
     height = pad_y * 2 + rows * tile_h + (rows - 1) * gap_y
@@ -424,12 +458,13 @@ def render_tech_stack_svg(theme: dict, is_mono: bool, is_light: bool = False) ->
             f'<g transform="translate({tile_w / 2 - 13:.1f}, 14) scale(1.0833)">'
             f'<path d="{d}" fill="{c}"/>'
             f'</g>'
-            f'<text x="{tile_w / 2:.1f}" y="58" text-anchor="middle" fill="{label_color}" '
+            f'<text x="{tile_w / 2:.1f}" y="57" text-anchor="middle" fill="{label_color}" '
             f'font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500">{html.escape(label)}</text>'
             f'</g>'
         )
 
     return f"""<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Languages and Tools including Alpine Linux and Wayland">
+  <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="10" fill="{theme['card_bg']}" stroke="{border}" stroke-width="1.5"/>
   {''.join(tiles)}
 </svg>
 """
@@ -442,7 +477,16 @@ def render_stats_svg(username: str, user: dict, theme: dict, is_mono: bool, is_l
     total_commits = contrib["totalCommitContributions"]
     total_prs = contrib["totalPullRequestContributions"]
     total_issues = contrib["totalIssueContributions"]
-    public_repos = user["repositories"]["totalCount"]
+    repo_nodes = user.get("repositories", {}).get("nodes") or []
+    if repo_nodes:
+        visible_repos = [
+            n
+            for n in repo_nodes
+            if not any(k in (n.get("name") or "").lower() for k in HIDDEN_REPO_KEYWORDS)
+        ]
+        public_repos = len(visible_repos)
+    else:
+        public_repos = user["repositories"]["totalCount"]
     weeks = contrib["contributionCalendar"]["weeks"]
     all_days = [d for w in weeks for d in w["contributionDays"]]
     recent_31 = all_days[-31:] if len(all_days) >= 31 else all_days
@@ -475,7 +519,7 @@ def render_stats_svg(username: str, user: dict, theme: dict, is_mono: bool, is_l
         )
 
     return f"""<svg width="495" height="195" viewBox="0 0 495 195" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Laxzo GitHub Stats">
-  <rect x="0.75" y="0.75" width="493.5" height="193.5" rx="6" fill="{theme['card_bg']}" stroke="{theme['border']}" stroke-width="1.5"/>
+  <rect x="0.75" y="0.75" width="493.5" height="193.5" rx="10" fill="{theme['card_bg']}" stroke="{theme['border']}" stroke-width="1.5"/>
 
   <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif">
     <text x="26" y="36" fill="{theme['text']}" font-size="16" font-weight="700">Laxzo&apos;s GitHub Stats</text>
@@ -540,13 +584,20 @@ def render_specs_svg(theme: dict, is_mono: bool, is_light: bool = False) -> str:
             f'<text x="342" y="{y}" fill="{text_body}" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="12.5">{html.escape(val)}</text>'
         )
 
+    if is_light:
+        dot_colors = ("#a1a1aa", "#71717a", "#52525b")
+    elif is_mono:
+        dot_colors = ("#52525b", "#71717a", "#a1a1aa")
+    else:
+        dot_colors = (theme["red"], theme["yellow"], theme["green"])
+
     return f"""<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="System Specifications Fastfetch Card">
-  <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="8" fill="{term_bg}" stroke="{border}" stroke-width="1.5"/>
+  <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="10" fill="{term_bg}" stroke="{border}" stroke-width="1.5"/>
 
   <line x1="0" y1="36" x2="{width}" y2="36" stroke="{divider}" stroke-width="1"/>
-  <circle cx="20" cy="18" r="4.5" fill="{theme['red']}" opacity="0.85"/>
-  <circle cx="36" cy="18" r="4.5" fill="{theme['yellow']}" opacity="0.85"/>
-  <circle cx="52" cy="18" r="4.5" fill="{theme['green']}" opacity="0.85"/>
+  <circle cx="20" cy="18" r="4.5" fill="{dot_colors[0]}" opacity="0.9"/>
+  <circle cx="36" cy="18" r="4.5" fill="{dot_colors[1]}" opacity="0.9"/>
+  <circle cx="52" cy="18" r="4.5" fill="{dot_colors[2]}" opacity="0.9"/>
   <text x="{width / 2:.0f}" y="22" text-anchor="middle" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">laxzo@arch ~ fastfetch</text>
 
   <!-- Official Arch Linux vector logo -->
@@ -589,11 +640,13 @@ def render_spotify_card_svg(theme: dict, is_mono: bool, is_light: bool = False) 
         )
 
     return f"""<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Soundtrack Card">
-  <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="8" fill="{card_bg}" stroke="{border}" stroke-width="1.5"/>
+  <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="10" fill="{card_bg}" stroke="{border}" stroke-width="1.5"/>
 
   <rect x="20" y="30" width="88" height="88" rx="8" fill="{theme['surface']}" stroke="{border}" stroke-width="1"/>
   <circle cx="64" cy="74" r="30" fill="{theme['term_bg']}" stroke="{divider}" stroke-width="1.5"/>
-  <circle cx="64" cy="74" r="15" fill="{theme['surface']}" stroke="{border}" stroke-width="1"/>
+  <circle cx="64" cy="74" r="24" fill="none" stroke="{theme['muted']}" stroke-width="0.7" opacity="0.45"/>
+  <circle cx="64" cy="74" r="19" fill="none" stroke="{theme['muted']}" stroke-width="0.7" opacity="0.45"/>
+  <circle cx="64" cy="74" r="14" fill="{theme['surface']}" stroke="{border}" stroke-width="1"/>
   <circle cx="64" cy="74" r="4.5" fill="{accent}"/>
 
   <g transform="translate(122, 28)">
@@ -625,7 +678,7 @@ def render_discord_card_svg(theme: dict, is_mono: bool, is_light: bool = False) 
     online_color = "#71717a" if is_light else ("#a1a1aa" if is_mono else "#23a55a")
 
     return f"""<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Discord Status Card">
-  <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="8" fill="{card_bg}" stroke="{border}" stroke-width="1.5"/>
+  <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="10" fill="{card_bg}" stroke="{border}" stroke-width="1.5"/>
 
   <!-- Monogram badge avatar -->
   <g transform="translate(20, 30)">
@@ -732,7 +785,7 @@ def render_activity_graph_svg(username: str, user: dict, theme: dict, is_mono: b
     </linearGradient>
   </defs>
 
-  <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="6" fill="{theme['card_bg']}" stroke="{theme['border']}" stroke-width="1.5"/>
+  <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="10" fill="{theme['card_bg']}" stroke="{theme['border']}" stroke-width="1.5"/>
 
   <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif">
     <text x="{width / 2:.0f}" y="29" text-anchor="middle" fill="{text_color}" font-size="14.5" font-weight="600">Laxzo&apos;s Contribution Graph</text>
@@ -750,6 +803,201 @@ def render_activity_graph_svg(username: str, user: dict, theme: dict, is_mono: b
   </g>
 </svg>
 """
+
+
+def render_repo_card_svg(
+    repo_meta: dict,
+    live_node: dict | None,
+    theme: dict,
+    is_mono: bool,
+    is_light: bool = False,
+) -> str:
+    width, height = 440, 132
+    card_bg = theme["card_bg"]
+    border = theme["border"]
+    surface = theme["surface"]
+    text_color = theme["text"]
+    text_body = theme["text_body"]
+    muted = theme["muted"]
+    primary = theme["primary"] if (is_light or not is_mono) else "#f4f4f5"
+
+    name = repo_meta["name"]
+    raw_desc = ((live_node or {}).get("description") or "").strip() or repo_meta["description"]
+    wrapped = textwrap.wrap(raw_desc, width=56)
+    if len(wrapped) > 2:
+        line1 = wrapped[0]
+        line2 = wrapped[1][:53].rstrip() + "..."
+    elif len(wrapped) == 2:
+        line1, line2 = wrapped[0], wrapped[1]
+    elif len(wrapped) == 1:
+        line1, line2 = wrapped[0], ""
+    else:
+        line1, line2 = "", ""
+
+    live_lang = ((live_node or {}).get("primaryLanguage") or {}).get("name")
+    lang = live_lang or repo_meta["language"]
+    if is_mono or is_light:
+        lang_color = primary
+    else:
+        lang_map = {
+            "Shell": theme["green"],
+            "C++": theme["primary"],
+            "C": theme["secondary"],
+            "Python": theme["yellow"],
+        }
+        lang_color = lang_map.get(lang, theme["accent"])
+
+    stars = int((live_node or {}).get("stargazerCount") or 0)
+    forks = int((live_node or {}).get("forkCount") or 0)
+
+    pills_svg = []
+    px = 20 + 12 + len(lang) * 6.8 + 16
+    for tag in repo_meta.get("tags", [])[:3]:
+        pw = max(34, int(len(tag) * 6.4 + 14))
+        pills_svg.append(
+            f'<rect x="{px:.1f}" y="97" width="{pw}" height="18" rx="4" fill="{surface}" stroke="{border}" stroke-width="1"/>'
+            f'<text x="{px + pw / 2:.1f}" y="109" text-anchor="middle" fill="{muted}" '
+            f'font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5">{html.escape(tag)}</text>'
+        )
+        px += pw + 6
+
+    counts_parts = []
+    if stars > 0:
+        counts_parts.append(f"★ {stars}")
+    if forks > 0:
+        counts_parts.append(f"⑂ {forks}")
+    counts_text = "  ".join(counts_parts)
+
+    return f"""<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{html.escape(name)} repository card">
+  <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="10" fill="{card_bg}" stroke="{border}" stroke-width="1.5"/>
+
+  <g transform="translate(20, 20)">
+    <path fill-rule="evenodd" d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 1 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 0 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5v-9zm10.5-1V9h-8c-.356 0-.694.074-1 .208V2.5a1 1 0 0 1 1-1h8zM5 12.25v3.25a.25.25 0 0 0 .4.2l1.45-1.087a.25.25 0 0 1 .3 0L8.6 15.7a.25.25 0 0 0 .4-.2v-3.25a.25.25 0 0 0-.25-.25h-3.5a.25.25 0 0 0-.25.25z" fill="{primary}"/>
+  </g>
+  <text x="44" y="32" fill="{text_color}" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="14.5" font-weight="700">{html.escape(name)}</text>
+
+  <text x="20" y="57" fill="{text_body}" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="12">{html.escape(line1)}</text>
+  <text x="20" y="75" fill="{text_body}" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="12">{html.escape(line2)}</text>
+
+  <circle cx="25" cy="106" r="4.5" fill="{lang_color}"/>
+  <text x="35" y="109.5" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">{html.escape(lang)}</text>
+  {''.join(pills_svg)}
+  <text x="420" y="109.5" text-anchor="end" fill="{muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">{html.escape(counts_text)}</text>
+</svg>
+"""
+
+
+def render_divider_svg(theme: dict, is_mono: bool, is_light: bool = False) -> str:
+    width, height = 900, 22
+    border = theme["border"]
+    primary = theme["primary"] if (is_light or not is_mono) else "#f4f4f5"
+    return f"""<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="div-left" x1="0" y1="0" x2="424" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="{border}" stop-opacity="0"/>
+      <stop offset="100%" stop-color="{border}" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="div-right" x1="476" y1="0" x2="{width}" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="{border}" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="{border}" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <line x1="0" y1="11" x2="424" y2="11" stroke="url(#div-left)" stroke-width="1.2"/>
+  <line x1="476" y1="11" x2="{width}" y2="11" stroke="url(#div-right)" stroke-width="1.2"/>
+  <polygon points="450,6 455,11 450,16 445,11" fill="none" stroke="{primary}" stroke-opacity="0.7" stroke-width="1.2"/>
+  <circle cx="436" cy="11" r="1.6" fill="{border}"/>
+  <circle cx="464" cy="11" r="1.6" fill="{border}"/>
+</svg>
+"""
+
+
+def render_footer_svg(theme: dict, is_mono: bool, is_light: bool = False) -> str:
+    width, height = 900, 72
+    if is_light:
+        bg = "#fafafa"
+        far_hill = "#e4e4e7"
+        mid_hill = "#d4d4d8"
+        near_hill = "#a1a1aa"
+        text_color = "#52525b"
+    elif is_mono:
+        bg = theme["card_bg"]
+        far_hill = "#141418"
+        mid_hill = "#1c1c21"
+        near_hill = "#27272d"
+        text_color = "#a1a1aa"
+    else:
+        bg = theme["card_bg"]
+        far_hill = theme["surface"]
+        mid_hill = theme["term_bg"]
+        near_hill = theme["bg_end"]
+        text_color = theme["muted"]
+
+    caption = "Laxzo (@JNP101) · linux, arm64 & wayland"
+    return f"""<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Profile Footer">
+  <defs>
+    <clipPath id="footer-clip">
+      <rect width="{width}" height="{height}" rx="10"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#footer-clip)">
+    <rect width="{width}" height="{height}" fill="{bg}"/>
+    <path d="M0 54 C140 38, 290 42, 450 52 C610 62, 760 38, 900 48 L900 {height} L0 {height} Z" fill="{far_hill}" opacity="0.7"/>
+    <path d="M0 60 C180 46, 340 54, 480 58 C640 62, 780 48, 900 56 L900 {height} L0 {height} Z" fill="{mid_hill}" opacity="0.85"/>
+    <path d="M0 66 C220 56, 420 64, 640 58 C760 55, 840 60, 900 63 L900 {height} L0 {height} Z" fill="{near_hill}" opacity="0.9"/>
+    <text x="450" y="33" text-anchor="middle" fill="{text_color}" font-family="ui-monospace, 'JetBrains Mono', SFMono-Regular, Menlo, monospace" font-size="11.5">{html.escape(caption)}</text>
+    <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="10" fill="none" stroke="{theme['border']}" stroke-width="1.5"/>
+  </g>
+</svg>
+"""
+
+
+def postprocess_3d_svg(svg_path: Path, theme: dict) -> bool:
+    """Apply rounded border clip and theme-harmonized pie colors idempotently to profile-3d-contrib SVGs."""
+    if not svg_path.exists():
+        return False
+    raw = svg_path.read_text(encoding="utf-8")
+
+    # Strip any previous post-processing wrapper/defs so re-running is idempotent
+    raw = re.sub(r'<defs id="jnp101-3d-defs">.*?</defs>', "", raw, flags=re.DOTALL)
+    raw = re.sub(r'<g id="card-clip-3d-wrap"[^>]*>', "", raw)
+    raw = raw.replace('</g><rect id="card-border-3d"', "<rect id=\"card-border-3d\"")
+    raw = re.sub(r'<rect id="card-border-3d"[^>]*/>', "", raw)
+
+    style_end_idx = raw.find("</style>")
+    if style_end_idx == -1:
+        return False
+    head_end = style_end_idx + len("</style>")
+    head = raw[:head_end]
+    tail_idx = raw.rfind("</svg>")
+    if tail_idx == -1:
+        return False
+    body = raw[head_end:tail_idx]
+    tail = raw[tail_idx:]
+
+    pie_colors = theme.get("pie_colors") or ["#f4f4f5", "#a1a1aa", "#71717a", "#52525b", "#3f3f46"]
+    seen_hex: dict[str, str] = {}
+
+    def replace_hex(match: re.Match[str]) -> str:
+        orig = match.group(0)
+        key = orig.lower()
+        if key not in seen_hex:
+            seen_hex[key] = pie_colors[len(seen_hex) % len(pie_colors)]
+        return seen_hex[key]
+
+    body = re.sub(r"#[0-9a-fA-F]{6}", replace_hex, body)
+
+    defs_block = (
+        '<defs id="jnp101-3d-defs">'
+        '<clipPath id="card-clip-3d"><rect x="0" y="0" width="1280" height="850" rx="10"/></clipPath>'
+        "</defs>"
+    )
+    border_rect = (
+        f'<rect id="card-border-3d" x="0.75" y="0.75" width="1278.5" height="848.5" '
+        f'rx="10" fill="none" stroke="{theme["border"]}" stroke-width="1.5"/>'
+    )
+    out = f'{head}{defs_block}<g id="card-clip-3d-wrap" clip-path="url(#card-clip-3d)">{body}</g>{border_rect}{tail}'
+    svg_path.write_text(out, encoding="utf-8")
+    return True
 
 
 def write_3d_settings(theme: dict, is_mono: bool) -> None:
@@ -821,7 +1069,14 @@ def resolve_theme_key(cli_theme: str | None) -> str:
     return candidate
 
 
-def write_asset_set(out_dir: Path, username: str, user: dict, theme: dict, is_mono: bool, is_light: bool) -> None:
+def write_decorative_assets(
+    out_dir: Path,
+    username: str,
+    theme: dict,
+    is_mono: bool,
+    is_light: bool,
+    repo_lookup: dict[str, dict] | None = None,
+) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "banner.svg").write_text(
         render_banner_svg(username, theme, is_mono, is_light=is_light), encoding="utf-8"
@@ -832,36 +1087,104 @@ def write_asset_set(out_dir: Path, username: str, user: dict, theme: dict, is_mo
     (out_dir / "tech-stack.svg").write_text(
         render_tech_stack_svg(theme, is_mono, is_light=is_light), encoding="utf-8"
     )
+    (out_dir / "specs.svg").write_text(
+        render_specs_svg(theme, is_mono, is_light=is_light), encoding="utf-8"
+    )
+    (out_dir / "divider.svg").write_text(
+        render_divider_svg(theme, is_mono, is_light=is_light), encoding="utf-8"
+    )
+    (out_dir / "footer.svg").write_text(
+        render_footer_svg(theme, is_mono, is_light=is_light), encoding="utf-8"
+    )
+    lookup = repo_lookup or {}
+    for repo_meta in FEATURED_REPOS:
+        rname = repo_meta["name"]
+        (out_dir / f"repo-{rname}.svg").write_text(
+            render_repo_card_svg(
+                repo_meta,
+                lookup.get(rname),
+                theme,
+                is_mono,
+                is_light=is_light,
+            ),
+            encoding="utf-8",
+        )
+
+
+def write_asset_set(out_dir: Path, username: str, user: dict, theme: dict, is_mono: bool, is_light: bool) -> None:
+    repo_lookup = {
+        n["name"]: n
+        for n in (user.get("repositories", {}).get("nodes") or [])
+        if n.get("name")
+    }
+    write_decorative_assets(out_dir, username, theme, is_mono, is_light, repo_lookup=repo_lookup)
     (out_dir / "stats-card.svg").write_text(
         render_stats_svg(username, user, theme, is_mono, is_light=is_light), encoding="utf-8"
     )
     (out_dir / "activity-graph.svg").write_text(
         render_activity_graph_svg(username, user, theme, is_mono, is_light=is_light), encoding="utf-8"
     )
-    (out_dir / "specs.svg").write_text(
-        render_specs_svg(theme, is_mono, is_light=is_light), encoding="utf-8"
+
+
+def extract_existing_activity() -> str:
+    if not README_PATH.exists():
+        return "- Quiet on the public feed for now."
+    content = README_PATH.read_text(encoding="utf-8")
+    m = re.search(
+        r"<!--START_SECTION:activity-->\s*(.*?)\s*<!--END_SECTION:activity-->",
+        content,
+        flags=re.DOTALL,
     )
-    (out_dir / "spotify.svg").write_text(
-        render_spotify_card_svg(theme, is_mono, is_light=is_light), encoding="utf-8"
-    )
-    (out_dir / "discord.svg").write_text(
-        render_discord_card_svg(theme, is_mono, is_light=is_light), encoding="utf-8"
-    )
+    if m and m.group(1).strip():
+        return m.group(1).strip()
+    return "- Quiet on the public feed for now."
+
+
+def postprocess_all_3d(theme: dict) -> None:
+    contrib_dir = ROOT_DIR / "profile-3d-contrib"
+    postprocess_3d_svg(contrib_dir / "profile-3d-dark.svg", theme)
+    postprocess_3d_svg(contrib_dir / "profile-3d-light.svg", LIGHT_THEME)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--theme", default=os.environ.get("PROFILE_THEME", "keep-current"))
+    parser.add_argument(
+        "--postprocess-3d",
+        action="store_true",
+        help="Post-process profile-3d-contrib SVGs (rounded clip + theme pie colors) without fetching GitHub API.",
+    )
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="Regenerate decorative SVGs, repo cards, 3d-settings, 3d post-processing, and README.md without GitHub API.",
+    )
     args = parser.parse_args()
-
-    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
-    if not token:
-        raise SystemExit("GITHUB_TOKEN or GH_TOKEN environment variable is required.")
 
     username = os.environ.get("GITHUB_ACTOR", "JNP101")
     theme_key = resolve_theme_key(args.theme)
     theme = THEMES[theme_key]
     is_mono = theme_key == "monochrome"
+
+    if args.postprocess_3d:
+        postprocess_all_3d(theme)
+        print(f"Post-processed 3D contribution SVGs with theme: {theme_key}")
+        return
+
+    if args.offline:
+        write_decorative_assets(ASSETS_DIR, username, theme, is_mono=is_mono, is_light=False)
+        write_decorative_assets(LIGHT_ASSETS_DIR, username, LIGHT_THEME, is_mono=True, is_light=True)
+        write_3d_settings(theme, is_mono=is_mono)
+        postprocess_all_3d(theme)
+        THEME_FILE.write_text(theme_key + "\n", encoding="utf-8")
+        activity_md = extract_existing_activity()
+        README_PATH.write_text(render_readme(theme_key, theme, activity_md), encoding="utf-8")
+        print(f"Generated offline profile assets and README.md with theme: {theme_key}")
+        return
+
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if not token:
+        raise SystemExit("GITHUB_TOKEN or GH_TOKEN environment variable is required.")
 
     def write_github_output() -> None:
         gh_output = os.environ.get("GITHUB_OUTPUT")

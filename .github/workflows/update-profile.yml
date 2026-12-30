@@ -47,6 +47,11 @@ jobs:
           USERNAME: ${{ github.repository_owner }}
           SETTING_JSON: assets/3d-settings.json
 
+      - name: Theme and frame 3D contribution graph
+        env:
+          PROFILE_THEME: ${{ steps.profile.outputs.theme_key }}
+        run: python3 scripts/generate_profile.py --postprocess-3d
+
       - name: Generate contribution snake
         uses: Platane/snk@v3
         with:

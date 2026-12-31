@@ -6,8 +6,8 @@
   </g>
   <text x="44" y="32" fill="#18181b" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="14.5" font-weight="700">ios-pipa</text>
 
-  <text x="20" y="57" fill="#27272a" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="12">Low-level kernel &amp; driver bring-up experiments on</text>
-  <text x="20" y="75" fill="#27272a" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="12">SM8250-AC (xiaomi-pipa)</text>
+  <text x="20" y="57" fill="#27272a" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="12">iOS 26 &amp; iPadOS on Xiaomi Pad 6 (pipa, Snapdragon 870 /</text>
+  <text x="20" y="75" fill="#27272a" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="12">SM8250-AC): XNU kernel, Adreno 650 GPU, Wi-Fi, BT, au...</text>
 
   <circle cx="25" cy="106" r="4.5" fill="#18181b"/>
   <text x="35" y="109.5" fill="#71717a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">C++</text>
